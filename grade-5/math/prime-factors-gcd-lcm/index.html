@@ -1,0 +1,579 @@
+<!doctype html>
+<html lang="uk">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Від множників до дробів</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f1f5f9;color:#17263b;font:16px system-ui}
+main{max-width:1050px;margin:auto;padding:24px}
+header{padding:22px 0}
+h1{font-size:clamp(26px,4vw,42px);margin:8px 0}
+section{background:white;border:1px solid #dbe4ef;border-radius:20px;padding:24px;margin:18px 0}
+h2{margin-top:0}
+button,input,select{font:inherit;border:1px solid #aebed0;border-radius:9px;padding:10px;background:white;color:inherit}
+button{cursor:pointer}
+button:hover{border-color:#2563eb}
+button:focus-visible{outline:3px solid #60a5fa}
+input{width:110px}
+.primary{background:#225ac5;color:white;border:0}
+.controls{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.toolbar{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.icon-btn{min-width:46px;padding:9px 12px;font-size:22px;line-height:1;font-weight:700}
+.icon-btn:disabled{opacity:.45;cursor:default}
+.stage{overflow:auto;min-height:130px;padding:12px 0 20px}
+.node{min-width:48px;min-height:48px;font-weight:750;background:#eaf1ff;color:#194aab;border:2px solid #86a9ee}
+.node.prime{background:#dcfce7;color:#166534;border-color:#86c99d}
+.node.done{background:#f1f5f9;color:#64748b;border-color:#cbd5e1}
+.node.flash{animation:flash .65s}
+@keyframes flash{50%{background:#fee2e2;border-color:#dc2626;color:#991b1b}}
+.factor{display:inline-block;vertical-align:middle;text-align:center;line-height:1.4;padding:9px 10px;margin:3px;border-radius:9px;background:#eaf1ff;color:#194aab;font-weight:700}
+.factor.prime,.factor.shared{background:#dcfce7;color:#166534}
+.factor.extra{background:#ffedd5;color:#9a3412}
+.result{padding:15px;background:#f8fafc;border-radius:12px;margin-top:14px;line-height:1.8}
+.muted{color:#52657a}
+.columns{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+@media(max-width:650px){main{padding:12px}section{padding:15px}.columns{grid-template-columns:1fr}}
+.fraction{display:inline-grid;vertical-align:middle;text-align:center;margin:0 5px;line-height:1.2}
+.fraction span:first-child{border-bottom:1px solid;padding:2px 5px}
+.fraction span:last-child{padding:2px 5px}
+.tree{display:block;position:relative;margin:auto;min-width:0}
+.tree .node{position:absolute;transform:translate(-50%,-50%);z-index:1;min-width:56px}
+.tree .node.frontier{transition:top .24s ease,left .24s ease}
+.tree svg{position:absolute;inset:0;pointer-events:none}
+.tree .node:disabled{cursor:default}
+.tree .node.selected{outline:3px solid #f59e0b}
+.tree .multiply{position:absolute;transform:translate(-50%,-50%);font-size:23px;font-weight:650;color:#52657a;z-index:1;background:white;padding:0 4px;pointer-events:none}
+.tree .collected{position:absolute;transform:translate(-50%,-50%);min-width:56px;z-index:2}
+.tree .bottom-label{position:absolute;left:0;right:0;text-align:center;font-size:13px;color:#52657a;font-weight:650}
+.tree .collection-bg{position:absolute;left:5px;right:5px;border-radius:12px;background:#f0fdf4;border:1px dashed #86c99d;pointer-events:none}
+.tree .collection-line{stroke:#86c99d;stroke-dasharray:5 5}
+.option{display:flex;align-items:center;gap:9px;margin-top:12px;cursor:pointer}
+.option[hidden]{display:none}
+.option input{width:18px;height:18px;margin:0;accent-color:#225ac5}
+#pairs:empty{display:none}
+#pairs{padding:12px;background:#eff6ff;border-radius:10px;margin-top:10px}
+#choose{accent-color:#225ac5}
+.factor sup,.result sup{font-size:.72em;line-height:0;vertical-align:super;position:static}
+@media(prefers-reduced-motion:reduce){.tree .node{transition:none}}
+
+#pairs{display:none!important}
+.factor-popup{position:fixed;z-index:1000;background:#fff;border:1px solid #aebed0;border-radius:13px;box-shadow:0 8px 28px #17263b29;padding:12px;width:max-content;max-width:calc(100vw - 16px)}
+.popup-heading{font-weight:650;font-size:14px;margin-bottom:8px;display:flex;justify-content:space-between;align-items:center;gap:12px}
+.popup-close{padding:2px 7px;font-size:18px;line-height:1}
+.popup-grid{display:grid;gap:6px;overflow-y:auto;max-height:220px;overscroll-behavior:contain}
+.popup-grid button{background:#eff6ff;border-color:#b7cdf1;white-space:nowrap;padding:9px 5px;font-weight:650;font-size:14px}
+.popup-grid button:hover{background:#dbeafe;border-color:#2563eb}
+.prime-float{position:fixed;z-index:1001;pointer-events:none;transform:translate(-50%,-100%);color:#166534;background:#dcfce7;border:1px solid #86c99d;border-radius:9px;padding:5px 11px;font-size:15px;font-weight:750;animation:primeRise 1.35s ease-out forwards}
+@keyframes primeRise{0%{opacity:0;transform:translate(-50%,-80%)}15%{opacity:1}45%{opacity:1}100%{opacity:0;transform:translate(-50%,calc(-100% - 40px))}}
+@media(prefers-reduced-motion:reduce){.prime-float{animation:primeFade 1.35s linear forwards}@keyframes primeFade{0%,70%{opacity:1}100%{opacity:0}}}
+.popup-grid button.current{background:#dcfce7;color:#166534;border:2px solid #86c99d}
+.popup-grid button:disabled:not(.current){background:#f1f5f9;color:#8491a1;border-color:#dbe4ef;cursor:default}
+.popup-grid button.current:disabled{cursor:default;opacity:1}
+.popup-note{font-size:12px;color:#52657a;max-width:360px;margin-top:9px}
+
+.tree .multiply{background:transparent}
+.tree .bottom-label{left:16px;right:16px;background:transparent}
+.tree .branch-fading{opacity:0;transition:opacity 230ms ease-out;pointer-events:none}
+.tree .branch-entering{animation:branchAppear 260ms ease-out both}
+@keyframes branchAppear{from{opacity:0}to{opacity:1}}
+@media(prefers-reduced-motion:reduce){.tree .branch-fading{transition:none}.tree .branch-entering{animation:none}}
+
+.theory-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(225px,1fr));gap:12px}.theory-card{background:#f8fafc;border:1px solid #dbe4ef;border-radius:12px;padding:15px}.theory-card h3{margin:0 0 8px;font-size:17px}.theory-card p{margin:6px 0}.rule{background:#eff6ff;border-left:3px solid #86a9ee;padding:12px 15px;border-radius:8px;margin:12px 0}.mode-tabs{display:flex;gap:8px;flex-wrap:wrap;margin:15px 0}.mode-tabs button[aria-pressed=true]{background:#225ac5;color:#fff;border-color:#225ac5}.factor-row{display:flex;align-items:center;flex-wrap:wrap;gap:5px;margin:9px 0}.factor-row strong{min-width:76px}.pick-factor{min-width:40px;background:#fff;border:1px solid #aebed0;color:#194aab;font-weight:700}.pick-factor[aria-pressed=true]{background:#dbeafe;border:2px solid #2563eb;padding:9px;color:#194aab}.pick-factor.correct{background:#dcfce7;border-color:#16a34a;color:#166534}.pick-factor.wrong{background:#fee2e2;border-color:#dc2626;color:#991b1b}.quiz-output{margin:15px 0;padding:14px;background:white;border:1px dashed #aebed0;border-radius:10px}.quiz-feedback{margin:10px 0;font-weight:600}.quiz-feedback.good{color:#166534}.quiz-feedback.bad{color:#991b1b}[hidden]{display:none!important}
+.back-link{display:inline-block;color:#1764a5;font-weight:700;text-decoration:none;margin-bottom:12px}.back-link:hover{text-decoration:underline}.back-link:focus-visible{outline:3px solid #60a5fa;outline-offset:4px}</style>
+<main><nav aria-label="Навігація"><a class="back-link" href="../">← Математика · 5 клас НУШ</a></nav>
+  <header>
+    <div class="muted">Математика · Подільність чисел</div>
+    <h1>Від простих множників до дробів</h1>
+    <p>Розкладай числа, знаходь спільні множники та застосовуй їх до дробів.</p>
+  </header>
+
+  <section>
+    <h2>Коротко про головне</h2>
+    <div class="theory-grid">
+      <article class="theory-card"><h3>Дільники та кратні</h3><p>Дільник числа — натуральне число, на яке дане число ділиться без остачі.</p><p>Кратне числа — результат множення цього числа на натуральне число.</p><p><strong>Наприклад:</strong> 6 — дільник 24, а 24 — кратне 6.</p></article>
+      <article class="theory-card"><h3>Прості та складені числа</h3><p>Просте число має рівно два натуральні дільники: 1 і саме число.</p><p>Складене число має більше двох дільників. Число 1 не є ні простим, ні складеним.</p><p><strong>Прості:</strong> 2, 3, 5, 7. <strong>Складені:</strong> 4, 6, 8, 9.</p></article>
+      <article class="theory-card"><h3>Розклад на прості множники</h3><p>Кожне натуральне число, більше за 1, можна подати як добуток простих чисел. Порядок множників не змінює результату.</p><p><strong>60 = 2 × 2 × 3 × 5 = 2<sup>2</sup> × 3 × 5</strong></p></article>
+      <article class="theory-card"><h3>НСД та НСК</h3><p>НСД — найбільший спільний дільник чисел. НСК — найменше натуральне число, кратне кожному з них.</p><p><strong>НСД(12; 18) = 6</strong><br><strong>НСК(12; 18) = 36</strong></p></article>
+    </div>
+  </section>
+  <section>
+    <h2>01. Дерево множників</h2>
+    <div class="toolbar">
+      <label>Число <input id="num" type="number" min="2" max="10000" value="120"></label>
+      <button class="primary" id="start">Побудувати</button>
+      <button class="icon-btn" id="undo" title="Крок назад" aria-label="Крок назад">↶</button>
+      <button class="icon-btn" id="redo" title="Крок вперед" aria-label="Крок вперед">↷</button>
+      <button id="random">Інше число</button>
+    </div>
+    <label class="option"><input id="choose" type="checkbox"> Я самостійно обиратиму множники</label>
+    <p class="muted">Натискай на складені числа. Без галочки число розкладається за найменшим простим дільником. Повторне натискання показує поточну пару та інші можливі розклади. Зелені вершини — прості числа. Кожна пара множників залишається на своєму рівні. Прості множники автоматично збираються в окремому нижньому рядку.</p>
+    <div id="pairs" class="controls"></div>
+    <div class="stage"><div id="tree" class="tree"></div></div>
+    <div id="message" role="status" aria-live="polite"></div>
+    <div id="result" class="result"></div>
+    <label class="option" id="power-option" hidden><input id="powers" type="checkbox"> Компактний запис зі степенями</label>
+  </section>
+
+  <section>
+    <h2>02. Спільні множники, НСД і НСК</h2>
+    <div class="rule"><strong>НСД:</strong> беремо прості множники, які є в розкладах усіх чисел, кожен — у найменшій кількості, у якій він зустрічається в цих розкладах.<br><strong>НСК:</strong> беремо всі різні прості множники з розкладів чисел, кожен — у найбільшій кількості, у якій він зустрічається в одному з розкладів.<br><span class="muted">Якщо спільних простих множників немає, НСД дорівнює 1.</span></div>
+    <div class="controls"><label>Числа <select id="count"><option value="2">Два числа</option><option value="3">Три числа</option></select></label><label>A <input id="a" type="number" min="1" max="10000" value="24"></label><label>B <input id="b" type="number" min="1" max="10000" value="36"></label><label id="c-label" hidden>C <input id="c" type="number" min="1" max="10000" value="60"></label><button class="primary" id="compare">Розкласти числа</button></div>
+    <div class="mode-tabs" aria-label="Режим роботи"><button id="demo" aria-pressed="true">Демонстрація</button><button id="practice" aria-pressed="false">Самоперевірка</button></div>
+    <div id="comparison" class="result"></div>
+  </section>
+
+  <section>
+    <h2>03. Навіщо це для дробів?</h2>
+    <div id="fractions"></div>
+  </section>
+</main>
+<script>
+const $ = id => document.getElementById(id);
+const pairs = n => {
+  let p = [];
+  for (let i = 2; i * i <= n; i++) if (n % i === 0) p.push([i, n / i]);
+  return p;
+};
+const prime = n => n > 1 && !pairs(n).length;
+const makeNode = n => ({ n, c: null });
+let root, history = [], future = [], selected = null;
+const buttons = new Map();
+let branchElements = new Map(), rebuilding = false;
+let lastLayout = null;
+const motionDuration = 340;
+const mix = (a,b,t) => a+(b-a)*t;
+function animateLayout() {
+  const previous = lastLayout;
+  if (!previous || matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    drawTree(); lockRebuild(false); return;
+  }
+  lockRebuild(true);
+  const start = performance.now();
+  function frame(now) {
+    const raw = Math.min(1,(now-start)/motionDuration);
+    const progress = raw*raw*(3-2*raw);
+    drawTree(previous,progress);
+    if(raw<1) requestAnimationFrame(frame);
+    else lockRebuild(false);
+  }
+  requestAnimationFrame(frame);
+}
+function registerBranch(t, element) {
+  if (!branchElements.has(t)) branchElements.set(t, []);
+  branchElements.get(t).push(element);
+  return element;
+}
+function branchParts(t) {
+  return [...(branchElements.get(t)||[]), ...(t.c ? t.c.flatMap(c => [buttons.get(c), ...branchParts(c)]) : [])].filter(Boolean);
+}
+function lockRebuild(value) {
+  rebuilding = value;
+  $('tree').style.pointerEvents = value ? 'none' : '';
+  for (const id of ['start','random','choose','num']) $(id).disabled=value;
+  $('undo').disabled=value || !history.length;
+  $('redo').disabled=value || !future.length;
+}
+
+function valid(id, min) {
+  let n = Number($(id).value);
+  return Number.isInteger(n) && n >= min && n <= 10000 ? n : null;
+}
+
+function leaves(t) { return t.c ? t.c.flatMap(leaves) : [t.n]; }
+
+function reset() {
+  let n = valid('num', 2);
+  if (n === null) {
+    $('message').textContent = 'Введи ціле число від 2 до 10000.';
+    return;
+  }
+  lastLayout = null;
+  root = makeNode(n);
+  history = [];
+  future = [];
+  selected = null;
+  $('message').textContent = '';
+  $('pairs').replaceChildren();
+  document.querySelectorAll('.node.selected').forEach(x => x.classList.remove('selected'));
+  render();
+}
+
+async function split(target, pair) {
+  if (rebuilding) return;
+  if (target.c && target.c[0].n === pair[0] && target.c[1].n === pair[1]) {
+    closePopup(); selected = null; return;
+  }
+  const before = target.c;
+  const animate = !!before && !matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (animate) {
+    closePopup(); selected=null; lockRebuild(true);
+    const parts=branchParts(target);
+    parts.forEach(e=>e.classList.add('branch-fading'));
+    await new Promise(resolve=>setTimeout(resolve,240));
+  }
+  target.c = pair.map(makeNode);
+  history.push({ target, pair: pair.slice(), before, children: target.c });
+  future = [];
+  selected = null;
+  $('message').textContent = target.n + ' = ' + pair.join(' × ');
+  render(true);
+}
+
+function undo() {
+  if (rebuilding) return;
+  let step = history.pop();
+  if (!step) return;
+  step.target.c = step.before;
+  future.push(step);
+  selected = null;
+  $('message').textContent = '';
+  render(true);
+}
+
+function redo() {
+  if (rebuilding) return;
+  let step = future.pop();
+  if (!step) return;
+  step.target.c = step.children;
+  history.push(step);
+  selected = null;
+  $('message').textContent = step.target.n + ' = ' + step.pair.join(' × ');
+  render(true);
+}
+
+function activate(target, button) {
+  if (rebuilding) return;
+  let p = pairs(target.n);
+  if (!p.length) {
+    button.classList.remove('flash');
+    void button.offsetWidth;
+    button.classList.add('flash');
+    closePopup(); selected = null;
+    showPrime(button);
+    $('message').textContent = target.n + ' — просте число. Далі не розкладається.';
+    return;
+  }
+  if (target.c || $('choose').checked) {
+    selected = target;
+    document.querySelectorAll('.node.selected').forEach(x => x.classList.remove('selected'));
+    button.classList.add('selected');
+    showPairs(p, button);
+  } else {
+    split(target, p[0]);
+  }
+}
+
+function createSvgPath(svg, d, stroke, width = 2, dashed = false) {
+  const p = document.createElementNS(svg.namespaceURI, 'path');
+  p.setAttribute('d', d);
+  p.setAttribute('fill', 'none');
+  p.setAttribute('stroke', stroke);
+  p.setAttribute('stroke-width', width);
+  p.setAttribute('stroke-linecap', 'round');
+  p.setAttribute('stroke-linejoin', 'round');
+  if (dashed) p.setAttribute('stroke-dasharray', '5 5');
+  svg.appendChild(p);
+  return p;
+}
+
+function orthogonalConnector(parentPos, leftPos, rightPos) {
+  const parentBottom = parentPos.y + 24;
+  const childTop = leftPos.y - 24;
+  const midY = parentBottom + (childTop - parentBottom) / 2;
+  return { parentBottom, childTop, midY };
+}
+
+function roundedVerticalHorizontalVertical(x1, y1, x2, y2, radius = 10) {
+  const dir = x2 >= x1 ? 1 : -1;
+  const midY = y1 + (y2 - y1) / 2;
+  const r = Math.min(radius, Math.abs(midY - y1), Math.abs(x2 - x1));
+  return [
+    `M ${x1} ${y1}`,
+    `L ${x1} ${midY - r}`,
+    `Q ${x1} ${midY} ${x1 + dir * r} ${midY}`,
+    `L ${x2 - dir * r} ${midY}`,
+    `Q ${x2} ${midY} ${x2} ${midY + r}`,
+    `L ${x2} ${y2}`
+  ].join(' ');
+}
+
+function drawTree(previous = null, progress = 1) {
+  const el = $('tree');
+  branchElements = new Map();
+  const count = leaves(root).length;
+  const dx = 94, dy = 86;
+  let w = Math.max(280, count * dx + 42);
+  let index = 0, maxDepth = 0;
+  const positions = new Map();
+  const splitNodes = [];
+  const primeLeaves = [];
+
+  function layout(t, d = 0) {
+    maxDepth = Math.max(maxDepth, d);
+    let x;
+    if (t.c) {
+      const a = layout(t.c[0], d + 1);
+      const b = layout(t.c[1], d + 1);
+      x = (a.x + b.x) / 2;
+      splitNodes.push([t, t.c[0], t.c[1]]);
+    } else {
+      x = w / 2 + (index++ - (count - 1) / 2) * dx;
+      if (prime(t.n)) primeLeaves.push(t);
+    }
+    const pos = { x, y: 30 + d * dy };
+    positions.set(t, pos);
+    return pos;
+  }
+
+  layout(root);
+  let bottom = 30 + maxDepth * dy + 110;
+  let h = bottom + 58;
+  const finalLayout = {positions: new Map(positions), w, h, bottom};
+  if (previous && progress < 1) {
+    // Existing vertices move from their old positions; new vertices emerge from their parent.
+    const parents = new Map();
+    for (const [parent,left,right] of splitNodes) {parents.set(left,parent);parents.set(right,parent);}
+    for (const [t,end] of positions) {
+      let origin = t;
+      while (!previous.positions.has(origin) && parents.has(origin)) origin=parents.get(origin);
+      const start=previous.positions.get(origin)||end;
+      positions.set(t,{x:mix(start.x,end.x,progress),y:mix(start.y,end.y,progress)});
+    }
+    w=mix(previous.w,w,progress); h=mix(previous.h,h,progress); bottom=mix(previous.bottom,bottom,progress);
+  }
+  lastLayout = finalLayout;
+  el.style.width = w + 'px';
+  el.style.height = h + 'px';
+
+  for (const [t, b] of buttons) {
+    if (!positions.has(t)) {
+      b.remove();
+      buttons.delete(t);
+    }
+  }
+  el.querySelectorAll('svg,.bottom-label,.multiply,.collection-bg,.collected').forEach(x => x.remove());
+
+  const bg = document.createElement('div');
+  bg.className = 'collection-bg';
+  bg.style.top = (bottom - 32) + 'px';
+  bg.style.height = '85px';
+  el.prepend(bg);
+
+  const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+  svg.setAttribute('width', w);
+  svg.setAttribute('height', h);
+
+  for (const [parent, left, right] of splitNodes) {
+    const p = positions.get(parent);
+    const l = positions.get(left);
+    const r = positions.get(right);
+    const { parentBottom, childTop, midY } = orthogonalConnector(p, l, r);
+    if (childTop <= parentBottom) continue;
+    registerBranch(parent, createSvgPath(svg, `M ${p.x} ${parentBottom} V ${midY}`, '#a5b5c8'));
+    for (const c of [l,r]) {
+      const dir = c.x < p.x ? -1 : 1;
+      const radius = Math.max(0, Math.min(10, Math.abs(c.x-p.x), childTop-midY));
+      registerBranch(parent, createSvgPath(svg, `M ${p.x} ${midY} H ${c.x-dir*radius} Q ${c.x} ${midY} ${c.x} ${midY+radius} V ${childTop}`, '#a5b5c8'));
+    }
+  }
+
+  for (const t of primeLeaves) {
+    const p = positions.get(t);
+    const d = roundedVerticalHorizontalVertical(p.x, p.y + 24, p.x, bottom - 24, 10);
+    registerBranch(t, createSvgPath(svg, d, '#86c99d', 2, true));
+  }
+  el.appendChild(svg);
+
+  function multiply(x, y) {
+    const m = document.createElement('span');
+    m.className = 'multiply';
+    m.textContent = '×';
+    m.style.left = x + 'px';
+    m.style.top = y + 'px';
+    el.appendChild(m);
+    return m;
+  }
+
+  for (const [t, pos] of positions) {
+    if (t.c) {
+      const a = positions.get(t.c[0]), b = positions.get(t.c[1]);
+      registerBranch(t, multiply((a.x + b.x) / 2, a.y));
+    }
+    let button = buttons.get(t);
+    if (!button) {
+      button = document.createElement('button');
+      buttons.set(t, button);
+      el.appendChild(button);
+      button.onclick = () => activate(t, button);
+    }
+    button.className = 'node ' + (t.c ? 'done' : prime(t.n) ? 'prime' : '');
+    button.style.opacity = previous && !previous.positions.has(t) ? String(progress) : '';
+    button.textContent = t.n;
+    button.style.left = pos.x + 'px';
+    button.style.top = pos.y + 'px';
+    button.setAttribute('aria-label', t.n + (t.c ? ' — переглянути або змінити розклад' : prime(t.n) ? ' — просте число' : ' — розкласти на множники'));
+  }
+
+  const label = document.createElement('div');
+  label.className = 'bottom-label';
+  label.style.top = (bottom + 29) + 'px';
+  label.style.background = 'transparent';
+  label.textContent = 'Прості множники';
+  el.appendChild(label);
+
+  primeLeaves.forEach((t, i) => {
+    const p = positions.get(t);
+    const b = document.createElement('button');
+    b.className = 'node prime collected';
+    b.style.left = p.x + 'px';
+    b.style.top = bottom + 'px';
+    b.textContent = t.n;
+    b.onclick = () => activate(t, b);
+    b.setAttribute('aria-label', t.n + ' — простий множник');
+    el.appendChild(b);
+    b.style.opacity = previous && !previous.positions.has(t) ? String(progress) : "";
+    registerBranch(t,b);
+    if (i > 0) { const mark=multiply((positions.get(primeLeaves[i - 1]).x + p.x) / 2, bottom); registerBranch(t,mark); registerBranch(primeLeaves[i-1],mark); }
+  });
+
+  if (previous && progress < 1) {
+    for (const [t, elements] of branchElements) {
+      if (!previous.positions.has(t) || (t.c && t.c.some(c=>!previous.positions.has(c)))) {
+        for (const e of elements) e.style.opacity=String(progress);
+      }
+    }
+  }
+  if (!primeLeaves.length) {
+    const empty = document.createElement('div');
+    empty.className = 'bottom-label';
+    empty.style.top = (bottom - 8) + 'px';
+    empty.textContent = 'Тут з’являться прості множники';
+    el.appendChild(empty);
+  }
+}
+
+let popup = null, anchor = null;
+function closePopup() {
+  if (popup) popup.remove();
+  popup = null; anchor = null;
+  document.querySelectorAll('.node.selected').forEach(x => x.classList.remove('selected'));
+}
+function positionPopup() {
+  if (!popup || !anchor) return;
+  const r = anchor.getBoundingClientRect();
+  const stage = anchor.closest('.stage').getBoundingClientRect();
+  if (r.right < stage.left || r.left > stage.right || r.bottom < 0 || r.top > innerHeight) {closePopup(); selected=null; return;}
+  const width = popup.offsetWidth;
+  const grid = popup.querySelector('.popup-grid');
+  const heading = popup.querySelector('.popup-heading').offsetHeight;
+  const available = r.top - 14 - heading - 34;
+  grid.style.maxHeight = Math.max(48, Math.min(220, available)) + 'px';
+  popup.style.left = Math.max(8, Math.min(innerWidth-width-8, r.left+r.width/2-width/2))+'px';
+  popup.style.top = Math.max(8, r.top-popup.offsetHeight-10)+'px';
+}
+function showPairs(p, button) {
+  closePopup(); anchor = button; button.classList.add('selected');
+  const target = selected;
+  popup = document.createElement('div'); popup.className='factor-popup';
+  popup.setAttribute('role','dialog'); popup.setAttribute('aria-label','Вибір множників числа '+target.n);
+  const heading = document.createElement('div'); heading.className='popup-heading';
+  const label = document.createElement('span'); label.textContent=target.c ? 'Розклад числа '+target.n : 'Розклади '+target.n+' на множники';
+  const close = document.createElement('button'); close.className='popup-close'; close.textContent='×'; close.title='Закрити'; close.setAttribute('aria-label','Закрити'); close.onclick=()=>{closePopup(); selected=null; button.focus();};
+  heading.append(label,close); popup.append(heading);
+  const grid = document.createElement('div'); grid.className='popup-grid';
+  const columns = Math.min(5, Math.max(2,Math.ceil(Math.sqrt(p.length))), Math.max(2,Math.floor((innerWidth-44)/100)));
+  grid.style.gridTemplateColumns='repeat('+columns+',minmax(0,100px))';
+  const manual = $('choose').checked;
+  p.forEach(pair=>{
+    const b=document.createElement('button'); b.textContent=pair.join(' × ');
+    const current=!!target.c && target.c[0].n===pair[0] && target.c[1].n===pair[1];
+    if(current){b.classList.add('current');b.setAttribute('aria-pressed','true');b.title='Поточний розклад';}
+    else b.setAttribute('aria-pressed','false');
+    b.disabled=!manual;
+    b.onclick=()=>{if(!$('choose').checked)return;closePopup();split(target,pair)};
+    grid.append(b);
+  });
+  popup.append(grid);
+  if(target.c){const note=document.createElement('div');note.className='popup-note';note.textContent=manual?'Зелена пара — поточний розклад. Інша пара замінить лише цю гілку.':'Зелена пара — поточний розклад. Для зміни увімкни самостійний вибір множників.';popup.append(note);}
+  document.body.append(popup);
+  if(button.getBoundingClientRect().top < Math.min(340,popup.offsetHeight+20)) button.scrollIntoView({block:'center',inline:'nearest'});
+  positionPopup(); (grid.querySelector('button.current:not(:disabled)') || grid.querySelector('button:not(:disabled)') || close).focus({preventScroll:true});
+}
+function showPrime(button) {
+  document.querySelectorAll('.prime-float').forEach(x=>x.remove());
+  const r=button.getBoundingClientRect();const note=document.createElement('span');note.className='prime-float';note.textContent='Просте';note.setAttribute('aria-hidden','true');note.style.left=(r.left+r.width/2)+'px';note.style.top=r.top+'px';document.body.append(note);note.addEventListener('animationend',()=>note.remove(),{once:true});setTimeout(()=>note.remove(),1600);
+}
+document.addEventListener('pointerdown',e=>{if(popup&&!popup.contains(e.target)&&!anchor?.contains(e.target)){closePopup();selected=null}});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&popup){const b=anchor;closePopup();selected=null;b?.focus()}});
+window.addEventListener('scroll',positionPopup,true);window.addEventListener('resize',positionPopup);
+
+function chip(n, cls = '') { return `<span class="factor ${cls}">${n}</span>`; }
+function powerGroups(list) {
+  const counts = new Map();
+  for (const n of list.slice().sort((a, b) => a - b)) counts.set(n, (counts.get(n) || 0) + 1);
+  return [...counts].map(([n, k]) => n + (k > 1 ? `<sup>${k}</sup>` : ''));
+}
+
+function renderResult() {
+  const l = leaves(root), done = l.every(prime), compact = done && $('powers').checked;
+  const parts = compact ? powerGroups(l) : l;
+  const sorted = compact ? parts : l.slice().sort((a, b) => a - b);
+  $('power-option').hidden = !done;
+  $('result').innerHTML =
+    '<strong>' + (done ? 'Розклад завершено' : 'Поточні множники') + '</strong><br>' +
+    parts.map(n => chip(n, compact || prime(Number(String(n).replace(/<[^>]+>/g, ''))) ? 'prime' : '')).join(' × ') +
+    ' = ' + root.n +
+    (done ? '<br><strong>' + root.n + ' = ' + sorted.join(' × ') + '</strong>' : '');
+}
+
+function render(animate = false) {
+  closePopup();
+  if (animate) animateLayout(); else drawTree();
+  $('undo').disabled = rebuilding || !history.length;
+  $('redo').disabled = rebuilding || !future.length;
+  if (!selected) $('pairs').replaceChildren();
+  renderResult();
+}
+
+$('powers').onchange = renderResult;
+$('start').onclick = reset;
+$('undo').onclick = undo;
+$('redo').onclick = redo;
+$('random').onclick = () => {
+  $('num').value = [36,48,60,72,84,90,120,144,180,210][Math.floor(Math.random()*10)];
+  reset();
+};
+$('choose').onchange = () => {
+  closePopup();
+  selected = null;
+  $('pairs').replaceChildren();
+  document.querySelectorAll('.node.selected').forEach(x => x.classList.remove('selected'));
+};
+
+function factors(n) { let r = []; for (let i = 2; i * i <= n; i++) while (n % i === 0) { r.push(i); n /= i; } if (n > 1) r.push(n); return r; }
+function product(a) { return a.reduce((x, y) => x * y, 1); }
+function frac(a, b) { return `<span class="fraction"><span>${a}</span><span>${b}</span></span>`; }
+
+let compareMode='demo', quizType='gcd', chosen=new Set(), checked=false, task=null;
+function counts(arr){const m=new Map();for(const p of arr)m.set(p,(m.get(p)||0)+1);return m;}
+function compareData(nums){const rows=nums.map(factors), maps=rows.map(counts), primes=[...new Set(rows.flat())].sort((a,b)=>a-b), gcd=[],lcm=[];for(const p of primes){const ns=maps.map(m=>m.get(p)||0);for(let i=0;i<Math.min(...ns);i++)gcd.push(p);for(let i=0;i<Math.max(...ns);i++)lcm.push(p);}return {nums,rows,gcd,lcm};}
+function compare(){const nums=['a','b',...($('count').value==='3'?['c']:[])].map(id=>valid(id,1));chosen.clear();checked=false;if(nums.includes(null)){task=null;$('comparison').textContent='Введи цілі числа від 1 до 10000.';$('fractions').textContent='';return;}task=compareData(nums);renderComparison();}
+function renderComparison(){if(!task)return;const {nums,rows,gcd,lcm}=task;const el=$('comparison');$('demo').setAttribute('aria-pressed',compareMode==='demo');$('practice').setAttribute('aria-pressed',compareMode==='practice');const name=quizType==='gcd'?'НСД':'НСК';const target=task[quizType];const label=nums.join('; ');
+if(compareMode==='demo'){
+ const common=counts(gcd);
+ el.innerHTML=rows.map((arr,i)=>{const used=new Map();return `<div class="factor-row"><strong>${nums[i]} =</strong>${arr.map((p,j)=>{const n=(used.get(p)||0)+1;used.set(p,n);return (j?' × ':'')+chip(p,n<=(common.get(p)||0)?'shared':'extra');}).join('')||'1'}</div>`;}).join('')+`<p class="muted">Зелені — множники, спільні для всіх чисел. Для НСК використовуємо найбільшу кількість входжень кожного простого множника.</p><p><strong>НСД(${label}) = </strong>${gcd.map(p=>chip(p,'shared')).join(' × ')||'1'} = ${product(gcd)}</p><p><strong>НСК(${label}) = </strong>${lcm.map(p=>chip(p)).join(' × ')||'1'} = ${product(lcm)}</p>`;
+}else{
+ el.innerHTML=`<div class="mode-tabs"><button id="qg" aria-pressed="${quizType==='gcd'}">Знайти НСД</button><button id="ql" aria-pressed="${quizType==='lcm'}">Знайти НСК</button></div><p>Натискай на множники в розкладах, щоб скласти добуток для ${name}. Кожну комірку можна обрати або скасувати. Якщо потрібний добуток дорівнює 1, залиш вибір порожнім.</p>`+rows.map((arr,i)=>`<div class="factor-row"><strong>${nums[i]} =</strong>${arr.map((p,j)=>`${j?' × ':''}<button class="pick-factor" data-key="${i}:${j}" aria-pressed="${chosen.has(i+':'+j)}" aria-label="${p}, число ${nums[i]}, множник ${j+1}">${p}</button>`).join('')||'1'}</div>`).join('')+`<div class="quiz-output"><strong>${name}(${label}) = </strong><span id="selected-product"></span></div><div class="controls"><button class="primary" id="check-quiz">Перевірити</button><button id="clear-quiz">Очистити вибір</button><button id="new-quiz">Інші числа</button></div><div id="quiz-feedback" class="quiz-feedback" role="status" aria-live="polite"></div>`;
+ el.querySelectorAll('.pick-factor').forEach(b=>b.onclick=()=>{const k=b.dataset.key;chosen.has(k)?chosen.delete(k):chosen.add(k);checked=false;renderComparison();el.querySelector(`[data-key="${k}"]`)?.focus({preventScroll:true});});
+ $('qg').onclick=()=>switchQuiz('gcd');$('ql').onclick=()=>switchQuiz('lcm');$('clear-quiz').onclick=()=>{chosen.clear();checked=false;renderComparison();};$('check-quiz').onclick=()=>{checked=true;updateQuiz();};$('new-quiz').onclick=()=>{const pool=[12,18,24,30,36,40,42,45,48,54,60,72,84,90,96,120];const picked=[];while(picked.length<nums.length){const n=pool[Math.floor(Math.random()*pool.length)];if(!picked.includes(n))picked.push(n);}['a','b','c'].slice(0,picked.length).forEach((id,i)=>$(id).value=picked[i]);compare();};updateQuiz();
+}
+const [a,b]=nums;const pair=compareData([a,b]);const g=product(pair.gcd),l=product(pair.lcm);$('fractions').innerHTML=compareMode==='practice'?'<p class="muted">Приклади застосування доступні в режимі демонстрації, щоб не підказувати відповіді під час самоперевірки.</p>':`<div class="columns"><div class="result"><strong>Скорочення дробу через НСД</strong><p>${frac(a,b)} = ${frac(a+' ÷ '+g,b+' ÷ '+g)} = ${frac(a/g,b/g)}</p></div><div class="result"><strong>Спільний знаменник через НСК</strong><p>${frac(1,a)} + ${frac(1,b)} = ${frac(l/a,l)} + ${frac(l/b,l)} = ${frac(l/a+l/b,l)}</p></div></div>${nums.length===3?'<p class="muted">У прикладах із дробами використано перші два числа.</p>':''}`;
+}
+function switchQuiz(type){quizType=type;chosen.clear();checked=false;renderComparison();}
+function updateQuiz(){const selected=[...chosen].map(k=>{const [i,j]=k.split(':').map(Number);return task.rows[i][j];}).sort((a,b)=>a-b);$('selected-product').innerHTML=(selected.map(p=>chip(p)).join(' × ')||'1')+' = '+product(selected);const f=$('quiz-feedback');f.textContent='';f.className='quiz-feedback';if(!checked)return;const target=task[quizType];const good=selected.length===target.length&&selected.every((p,i)=>p===target[i]);f.classList.add(good?'good':'bad');f.textContent=good?'Правильно! Добуток складено з потрібних простих множників.':'Не зовсім. Перевір кількість входжень кожного простого множника у своєму добутку.';}
+$('compare').onclick=compare;$('count').onchange=()=>{$('c-label').hidden=$('count').value!=='3';compare();};$('demo').onclick=()=>{compareMode='demo';renderComparison();};$('practice').onclick=()=>{compareMode='practice';chosen.clear();checked=false;renderComparison();};
+reset();
+compare();
+</script>
+</html>
