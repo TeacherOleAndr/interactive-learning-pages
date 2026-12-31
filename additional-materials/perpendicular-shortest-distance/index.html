@@ -1,0 +1,422 @@
+<!doctype html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Інтерактивна геометрична лабораторія: перпендикуляр як найкоротша відстань від точки до прямої.">
+<title>Перпендикуляр як найкоротша відстань від точки до прямої · GeoDraw</title>
+<style>
+:root{color-scheme:light dark}
+*{box-sizing:border-box}
+body{margin:0;background:light-dark(#eef3f7,#111720);color:light-dark(#172b3a,#e9eff5);font:16px/1.5 system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+.gd-shell{max-width:1150px;margin:auto;padding:22px 16px 48px}
+.gd-back{display:inline-block;color:light-dark(#124f5a,#80e2d5);margin:0 0 12px;font-weight:650;text-decoration:none;font-size:14px}
+.gd-back:hover{text-decoration:underline}
+#geo-shortest-distance{--g-bg:light-dark(#f8fafc,#151b25);--g-paper:light-dark(#fff,#202835);--g-border:light-dark(#d9e1e8,#384454);--g-text:light-dark(#172b3a,#e9eff5);--g-muted:light-dark(#526878,#a6b7c6);--g-brand:light-dark(#124f5a,#80e2d5);--g-teal:light-dark(#007f78,#63dbc4);--g-amber:light-dark(#a45d0c,#ffbd70);--g-tint:light-dark(#e9f6f3,#1b393d);--g-dot:light-dark(#bfcfd8,#445565);--g-action:#086c69;--g-success:light-dark(#00744c,#8de3ad);--g-error:light-dark(#b13232,#ffaaaa);color:var(--g-text);font:16px/1.5 system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;width:100%}
+#geo-shortest-distance .gd-page{background:var(--g-bg);border:1px solid var(--g-border);border-radius:14px;overflow:hidden}
+#geo-shortest-distance .gd-header{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:14px 20px;background:var(--g-paper);border-bottom:1px solid var(--g-border);flex-wrap:wrap}
+#geo-shortest-distance .gd-brand{font-size:21px;font-weight:700;letter-spacing:-.7px;display:flex;align-items:center;gap:8px;color:var(--g-brand)}
+#geo-shortest-distance .gd-logo{display:grid;place-items:center;width:32px;height:32px;border-radius:8px;background:var(--g-tint);font-size:24px;line-height:1}
+#geo-shortest-distance .gd-breadcrumb,#geo-shortest-distance .gd-kicker{color:var(--g-muted);font-size:13px}
+#geo-shortest-distance .gd-intro{padding:24px 20px 18px}
+#geo-shortest-distance h1{font-size:clamp(25px,3.6vw,34px);line-height:1.16;letter-spacing:-.6px;margin:5px 0 10px;font-weight:680}
+#geo-shortest-distance .gd-theorem{font-size:19px;font-weight:650;color:var(--g-brand);margin:0 0 4px}
+#geo-shortest-distance .gd-subtitle{color:var(--g-muted);max-width:76ch;margin:0;line-height:1.55}
+#geo-shortest-distance .gd-tabs{display:flex;gap:18px;padding:0 20px;border-bottom:1px solid var(--g-border);flex-wrap:wrap}
+#geo-shortest-distance button{font:inherit;color:inherit;touch-action:manipulation}
+#geo-shortest-distance button:not(:disabled){cursor:pointer}
+#geo-shortest-distance button:disabled{opacity:.45;cursor:default}
+#geo-shortest-distance button:focus-visible,#geo-shortest-distance input:focus-visible{outline:3px solid var(--g-teal);outline-offset:3px}
+#geo-shortest-distance .gd-tabs button{border:0;background:transparent;color:var(--g-muted);padding:11px 3px;border-bottom:3px solid transparent;display:flex;align-items:center;gap:6px;font-weight:550}
+#geo-shortest-distance .gd-tabs button[aria-pressed=true]{border-bottom-color:var(--g-teal);color:var(--g-brand)}
+#geo-shortest-distance .gd-icon{display:inline-block;text-align:center;width:1em;flex:none}
+#geo-shortest-distance .gd-workspace{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(285px,1fr);gap:16px;padding:18px 20px}
+#geo-shortest-distance .gd-board,#geo-shortest-distance .gd-side{background:var(--g-paper);border:1px solid var(--g-border);border-radius:11px;min-width:0}
+#geo-shortest-distance .gd-board{overflow:hidden;align-self:start}
+#geo-shortest-distance .gd-boardtop{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:12px 14px;border-bottom:1px solid var(--g-border);font-weight:600;flex-wrap:wrap}
+#geo-shortest-distance .gd-draghint{font-size:13px;font-weight:400;display:flex;gap:5px;align-items:center;color:var(--g-muted)}
+#geo-shortest-distance .gd-diagram{display:block;width:100%;height:clamp(300px,40vw,405px);background-image:radial-gradient(var(--g-dot) .65px,transparent .65px);background-size:17px 17px;touch-action:pan-y}
+#geo-shortest-distance .gd-boardcontrols{padding:12px 14px;border-top:1px solid var(--g-border);display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+#geo-shortest-distance .gd-rangebox{flex:1;min-width:140px}
+#geo-shortest-distance .gd-rangebox label{display:flex;justify-content:space-between;align-items:center;color:var(--g-muted);font-size:13px}
+#geo-shortest-distance #gd-angleout{font-size:17px;font-weight:650;color:var(--g-teal);font-variant-numeric:tabular-nums}
+#geo-shortest-distance input[type=range]{width:100%;margin:9px 0 3px;accent-color:var(--g-action)}
+#geo-shortest-distance .gd-reset,#geo-shortest-distance .gd-secondary,#geo-shortest-distance .gd-primary{display:inline-flex;gap:6px;align-items:center;justify-content:center;padding:9px 13px;border:1px solid var(--g-border);border-radius:7px;background:var(--g-paper);font-weight:550;min-height:42px}
+#geo-shortest-distance .gd-reset{color:var(--g-muted)}
+#geo-shortest-distance .gd-primary{background:var(--g-action);color:#fff;border-color:var(--g-action)}
+#geo-shortest-distance .gd-side{padding:18px}
+#geo-shortest-distance h2{font-size:20px;letter-spacing:-.25px;font-weight:650;margin:0 0 6px}
+#geo-shortest-distance p{margin:0 0 12px}
+#geo-shortest-distance .gd-side p{color:var(--g-muted)}
+#geo-shortest-distance .gd-pair{border-bottom:1px solid var(--g-border);padding:11px 0}
+#geo-shortest-distance .gd-pairhead{display:flex;align-items:center;gap:8px;color:var(--g-muted);font-size:13px}
+#geo-shortest-distance .gd-dot{width:9px;height:9px;border-radius:50%;background:var(--g-teal);flex:none}
+#geo-shortest-distance .gd-dot.gd-amber{background:var(--g-amber)}
+#geo-shortest-distance .gd-equation,#geo-shortest-distance .gd-values{display:grid;grid-template-columns:1fr 24px 1fr;text-align:center;align-items:center;font-variant-numeric:tabular-nums}
+#geo-shortest-distance .gd-equation{font-size:14px;margin-top:7px}
+#geo-shortest-distance .gd-values{font-size:27px;line-height:1.3;letter-spacing:-.6px}
+#geo-shortest-distance .gd-values strong{font-weight:650}
+#geo-shortest-distance .gd-tealtext{color:var(--g-teal)}
+#geo-shortest-distance .gd-ambertext{color:var(--g-amber)}
+#geo-shortest-distance .gd-check{display:flex;align-items:center;gap:8px;margin:13px 0;color:var(--g-muted);font-size:14px;cursor:pointer}
+#geo-shortest-distance input[type=checkbox]{accent-color:var(--g-action);width:18px;height:18px}
+#geo-shortest-distance .gd-insight{display:flex;gap:8px;background:var(--g-tint);border-radius:8px;padding:12px;margin-bottom:12px;color:var(--g-brand);font-size:14px}
+#geo-shortest-distance .gd-insight p{font-size:13px;color:var(--g-text);margin:2px 0 0}
+#geo-shortest-distance .gd-side .gd-primary[data-goto]{width:100%}
+#geo-shortest-distance .gd-footer{display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;padding:0 20px 15px;color:var(--g-muted);font-size:13px}
+#geo-shortest-distance .gd-stepnav{display:flex;align-items:center;gap:6px;margin:0 0 15px}
+#geo-shortest-distance .gd-stepnav button{flex:none;width:35px;height:35px;border-radius:50%;border:1px solid var(--g-border);background:var(--g-paper);font-weight:600;color:var(--g-muted)}
+#geo-shortest-distance .gd-stepnav button[aria-pressed=true]{background:var(--g-action);color:#fff;border-color:var(--g-action)}
+#geo-shortest-distance .gd-stepnav span{height:1px;background:var(--g-border);flex:1}
+#geo-shortest-distance .gd-proof-formula{background:var(--g-tint);color:var(--g-brand);font-size:19px;font-weight:600;padding:15px 8px;border-radius:8px;text-align:center;line-height:1.8;margin:14px 0;overflow-wrap:anywhere}
+#geo-shortest-distance .gd-stepdetail{font-size:14px;color:var(--g-muted);min-height:75px}
+#geo-shortest-distance .gd-proofbottom{display:flex;justify-content:space-between;gap:8px;margin-top:18px}
+#geo-shortest-distance .gd-options{display:flex;flex-direction:column;gap:8px;margin:14px 0}
+#geo-shortest-distance .gd-option{background:var(--g-paper);border:1px solid var(--g-border);border-radius:8px;padding:11px;text-align:left;font-weight:550}
+#geo-shortest-distance .gd-option[data-result=correct]{border-color:var(--g-success);color:var(--g-success);background:var(--g-tint);opacity:1}
+#geo-shortest-distance .gd-option[data-result=wrong]{border-color:var(--g-error);color:var(--g-error);opacity:1}
+#geo-shortest-distance #gd-feedback{min-height:55px;font-size:14px;margin:8px 0;color:var(--g-muted)}
+#geo-shortest-distance .gd-wide{width:100%}
+#geo-shortest-distance .gd-quizcount{font-size:13px;color:var(--g-muted);margin-top:10px;text-align:center}
+#geo-shortest-distance [hidden]{display:none!important}
+@media(max-width:730px){.gd-shell{padding:10px 8px 25px}#geo-shortest-distance .gd-workspace{grid-template-columns:1fr;padding:12px;gap:12px}#geo-shortest-distance .gd-intro{padding:17px 14px 13px}#geo-shortest-distance .gd-header{padding:12px 14px}#geo-shortest-distance .gd-tabs{padding:0 12px;gap:10px}#geo-shortest-distance .gd-tabs button{font-size:14px;gap:4px}#geo-shortest-distance .gd-footer{padding:0 14px 14px}#geo-shortest-distance .gd-diagram{height:300px}}
+@media(max-width:390px){#geo-shortest-distance .gd-tabs{gap:8px}#geo-shortest-distance .gd-tabs button{font-size:12px}#geo-shortest-distance .gd-tabs .gd-icon{display:none}#geo-shortest-distance .gd-diagram{height:270px}#geo-shortest-distance .gd-boardcontrols{gap:8px}}
+@media(pointer:coarse){#geo-shortest-distance button{min-height:44px}#geo-shortest-distance .gd-stepnav button{width:44px;height:44px}#geo-shortest-distance .gd-rangebox input{min-height:28px}}
+
+
+#geo-shortest-distance .gd-diagram{height:clamp(300px,42vw,420px)}
+#geo-shortest-distance .gd-casebar{display:flex;gap:7px;padding:10px 12px;border-bottom:1px solid var(--g-border);align-items:center;flex-wrap:wrap}
+#geo-shortest-distance .gd-casebar button{flex:1 1 130px;font-size:13px;min-height:38px;padding:7px 8px;border:1px solid var(--g-border);background:var(--g-paper);border-radius:7px;font-weight:600}
+#geo-shortest-distance .gd-casebar button[aria-pressed=true]{background:var(--g-action);border-color:var(--g-action);color:white}
+#geo-shortest-distance .gd-casestatus{font-size:13px;color:var(--g-muted)}
+#geo-shortest-distance .gd-boardcontrols{align-items:flex-end}
+#geo-shortest-distance .gd-rangebox{min-width:140px}
+#geo-shortest-distance .gd-rangebox output{font-size:17px;font-weight:650;color:var(--g-brand);font-variant-numeric:tabular-nums}
+#geo-shortest-distance .gd-proof-prereq{font-size:12px;line-height:1.45;color:var(--g-muted);margin:12px 0 0}
+#geo-shortest-distance .gd-angle-summary{text-align:center;padding:13px 8px 10px;border-bottom:1px solid var(--g-border);margin:0 0 12px}
+#geo-shortest-distance .gd-angle-summary strong{display:block;font-size:35px;font-variant-numeric:tabular-nums;line-height:1.25}
+#geo-shortest-distance .gd-relationship{font-size:17px;font-weight:650;margin:7px 0 0}
+#geo-shortest-distance .gd-angle-caption{font-size:13px;color:var(--g-muted)}
+#geo-shortest-distance .gd-legend{display:flex;flex-wrap:wrap;gap:12px;font-size:13px;color:var(--g-muted);margin:12px 0}
+#geo-shortest-distance .gd-legend span{display:flex;align-items:center;gap:6px}
+#geo-shortest-distance .gd-linekey{width:18px;border-top:3px solid var(--g-teal)}
+#geo-shortest-distance .gd-linekey.candidate{border-color:var(--g-amber);border-top-style:dashed}
+#geo-shortest-distance .gd-explore-actions{display:flex;gap:8px;flex-direction:column}
+#geo-shortest-distance .gd-stepnav{display:grid;grid-template-columns:repeat(var(--step-count,3),minmax(0,1fr));gap:5px}
+#geo-shortest-distance .gd-stepnav button{width:100%;height:35px;border-radius:8px;min-width:0}
+#geo-shortest-distance .gd-proof-formula{font-size:17px}
+#geo-shortest-distance .gd-stepdetail{min-height:50px}
+#geo-shortest-distance .gd-proofbottom{margin-top:12px}
+#geo-shortest-distance .gd-mode-note{font-size:12px;color:var(--g-muted);margin:8px 0 0}
+#geo-shortest-distance .gd-quiz-result{font-size:24px;font-weight:650;color:var(--g-brand);text-align:center;margin:13px 0}
+#geo-shortest-distance .gd-option{padding:10px 11px}
+#geo-shortest-distance .gd-quizactions{display:flex;flex-direction:column;gap:8px}
+#geo-shortest-distance #gd-feedback{min-height:45px}
+#geo-shortest-distance .gd-diagram:focus-visible{outline:3px solid var(--g-teal);outline-offset:-4px}
+#geo-shortest-distance .gd-casebar button:focus-visible{outline:3px solid var(--g-teal);outline-offset:2px}
+@media(max-width:730px){#geo-shortest-distance .gd-diagram{height:328px}}
+@media(max-width:430px){#geo-shortest-distance .gd-diagram{height:280px}#geo-shortest-distance .gd-stepnav[data-many=true]{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(pointer:coarse){#geo-shortest-distance .gd-casebar button,#geo-shortest-distance .gd-stepnav button{min-height:44px;height:auto}}
+
+#geo-shortest-distance .gd-boardcontrols{align-items:stretch}
+#geo-shortest-distance .gd-rangebox{min-width:145px}
+#geo-shortest-distance .gd-rangebox output{font-size:15px;white-space:nowrap}
+#geo-shortest-distance .gd-diagram{touch-action:none}
+#geo-shortest-distance .gd-boardcaption{padding:9px 14px;border-top:1px solid var(--g-border);color:var(--g-muted);font-size:12px}
+#geo-shortest-distance .gd-comparison{display:grid;gap:12px;margin:14px 0}
+#geo-shortest-distance .gd-barlabel{display:flex;align-items:baseline;justify-content:space-between;gap:8px;font-size:14px}
+#geo-shortest-distance .gd-barlabel strong{font-size:20px;font-variant-numeric:tabular-nums;white-space:nowrap}
+#geo-shortest-distance .gd-bartrack{height:9px;background:var(--g-border);border-radius:8px;overflow:hidden;margin-top:4px}
+#geo-shortest-distance .gd-bar{height:100%;border-radius:8px;background:var(--g-teal)}
+#geo-shortest-distance #gd-bar-oblique{background:var(--g-amber)}
+#geo-shortest-distance .gd-distance-relation{text-align:center;color:var(--g-brand);background:var(--g-tint);padding:12px;border-radius:8px;margin:12px 0}
+#geo-shortest-distance .gd-distance-relation strong{display:block;font-size:24px;font-weight:650}
+#geo-shortest-distance .gd-distance-relation small{color:var(--g-muted);font-variant-numeric:tabular-nums}
+#geo-shortest-distance details{color:var(--g-muted);font-size:14px;margin:12px 0 16px}
+#geo-shortest-distance summary{cursor:pointer;font-weight:600;color:var(--g-brand)}
+#geo-shortest-distance .gd-extraformula{padding:9px 0 2px;text-align:center;font-weight:650;font-variant-numeric:tabular-nums;color:var(--g-brand)}
+#geo-shortest-distance .gd-stepnav{grid-template-columns:repeat(4,minmax(0,1fr))}
+#geo-shortest-distance .gd-proof-formula{font-size:19px}
+#geo-shortest-distance .gd-stepsmall{font-size:13px;color:var(--g-muted)}
+#geo-shortest-distance .gd-boardcontrols .gd-reset{align-self:end}
+#geo-shortest-distance .gd-quiz-lengths{display:flex;justify-content:space-around;gap:8px;background:var(--g-tint);padding:12px 4px;border-radius:8px;text-align:center;color:var(--g-brand);font-weight:600;margin:12px 0}
+#geo-shortest-distance .gd-quiz-lengths strong{display:block;font-size:22px;font-variant-numeric:tabular-nums}
+#geo-shortest-distance [data-handle]{touch-action:none}
+@media(max-width:730px){#geo-shortest-distance .gd-boardcontrols{gap:10px}#geo-shortest-distance .gd-rangebox{min-width:120px}}
+</style>
+</head><body><main class="gd-shell">
+<a class="gd-back" href="../">← Додаткові матеріали</a>
+<div id="geo-shortest-distance"><div class="gd-page">
+<header class="gd-header"><div class="gd-brand"><span class="gd-logo" aria-hidden="true">⌖</span>GeoDraw</div><span class="gd-breadcrumb">Планіметрія / 7 клас</span></header>
+<section class="gd-intro">
+<div class="gd-kicker">Перпендикуляр і похила</div>
+<h1>Теорема про перпендикуляр як найкоротшу відстань від точки до прямої</h1>
+<p class="gd-theorem">З усіх відрізків, що сполучають точку поза прямою з точками цієї прямої, найкоротшим є перпендикуляр.</p>
+<p class="gd-subtitle">Довжина перпендикуляра, опущеного з точки P на пряму l, називається відстанню від точки до прямої.</p>
+</section>
+<nav class="gd-tabs" aria-label="Режим роботи"><button type="button" data-mode="explore" aria-pressed="true"><span class="gd-icon" aria-hidden="true">✥</span> Дослідження</button><button type="button" data-mode="proof" aria-pressed="false"><span class="gd-icon" aria-hidden="true">≡</span> Доведення</button><button type="button" data-mode="quiz" aria-pressed="false"><span class="gd-icon" aria-hidden="true">✓</span> Практика</button></nav>
+<div class="gd-workspace">
+<section class="gd-board">
+<div class="gd-boardtop"><span>Геометрична побудова</span><span class="gd-draghint" id="gd-draghint"><span aria-hidden="true">✥</span> Перетягни P або B</span></div>
+<svg class="gd-diagram" role="img" aria-label="Перпендикуляр PH і відрізок PB до прямої l" xmlns="http://www.w3.org/2000/svg"></svg>
+<div class="gd-boardcontrols" id="gd-controls">
+<div class="gd-rangebox" id="gd-heightbox"><label for="gd-height">Відстань PH <output id="gd-heightout" for="gd-height">5</output></label><input type="range" id="gd-height" min="2" max="8" step="0.5" value="5"/></div>
+<div class="gd-rangebox" id="gd-offsetbox"><label for="gd-offset">Зміщення B від H <output id="gd-offsetout" for="gd-offset">4</output></label><input type="range" id="gd-offset" min="-7" max="7" step="0.5" value="4"/></div>
+<div class="gd-rangebox" id="gd-rotationbox"><label for="gd-rotation">Поворот побудови <output id="gd-rotationout" for="gd-rotation">0°</output></label><input type="range" id="gd-rotation" min="-35" max="35" step="1" value="0"/></div>
+<button type="button" class="gd-reset" id="gd-reset" aria-label="Відновити початкову побудову"><span aria-hidden="true">↺</span> Скинути</button>
+</div>
+<div class="gd-boardcaption" id="gd-boardcaption">P рухається вздовж перпендикуляра, B — уздовж прямої l. Довжини наведено в умовних одиницях.</div>
+</section>
+<section class="gd-side">
+<div data-panel="explore">
+<h2>Знайди найкоротший шлях</h2>
+<p>Переміщуй B ліворуч і праворуч від H та змінюй висоту точки P. Коли відрізок PB має найменшу довжину?</p>
+<div class="gd-comparison" aria-label="Порівняння довжин">
+<div><div class="gd-barlabel"><span class="gd-tealtext">PH — перпендикуляр</span><strong class="gd-tealtext" id="gd-ph">5</strong></div><div class="gd-bartrack"><div class="gd-bar" id="gd-bar-perp"></div></div></div>
+<div><div class="gd-barlabel"><span class="gd-ambertext" id="gd-pb-label">PB — похила</span><strong class="gd-ambertext" id="gd-pb">≈ 6,40</strong></div><div class="gd-bartrack"><div class="gd-bar" id="gd-bar-oblique"></div></div></div>
+</div>
+<div class="gd-distance-relation"><strong id="gd-relation">PH &lt; PB</strong><small id="gd-difference">Різниця довжин: ≈ 1,40</small></div>
+<p id="gd-insight">Якщо B ≠ H, відрізок PB є похилою і завжди довший за PH.</p>
+<button type="button" class="gd-secondary gd-wide" id="gd-align">Сумістити B з H</button>
+<details><summary>Перевірка за теоремою Піфагора (8 клас)</summary><div class="gd-extraformula" id="gd-pythagoras">PB² = PH² + HB²</div><p id="gd-pythagoras-detail"></p></details>
+<button type="button" class="gd-primary gd-wide" data-goto="proof">Перейти до доведення <span aria-hidden="true">→</span></button>
+</div>
+<div data-panel="proof" hidden>
+<div class="gd-stepnav" aria-label="Кроки доведення" id="gd-stepnav"></div>
+<div aria-live="polite"><div class="gd-kicker" id="gd-step-label"></div><h2 id="gd-proof-title"></h2><p id="gd-proof-text"></p><div class="gd-proof-formula" id="gd-proof-formula"></div><div class="gd-stepdetail" id="gd-proof-detail"></div></div>
+<div class="gd-proofbottom"><button type="button" class="gd-secondary" id="gd-prev"><span aria-hidden="true">‹</span> Назад</button><button type="button" class="gd-primary" id="gd-next">Далі <span aria-hidden="true">›</span></button></div>
+<p class="gd-proof-prereq">Потрібні теорема про існування та єдиність перпендикуляра і властивість прямокутного трикутника: гіпотенуза більша за будь-який катет.</p>
+</div>
+<div data-panel="quiz" hidden>
+<h2>Перевір себе</h2><p id="gd-question"></p>
+<div class="gd-options" id="gd-options"></div>
+<div id="gd-quizconstruction" hidden><div class="gd-quiz-lengths"><span>PH<strong id="gd-quiz-ph"></strong></span><span>PB<strong id="gd-quiz-pb"></strong></span></div><p class="gd-mode-note">Перемісти B уздовж l або скористайся повзунком під кресленням.</p><button type="button" class="gd-primary gd-wide" id="gd-checkconstruction">Перевірити побудову</button></div>
+<div id="gd-feedback" aria-live="polite"></div>
+<div class="gd-quizactions"><button type="button" class="gd-secondary gd-wide" id="gd-newquiz">Інше завдання <span aria-hidden="true">→</span></button></div>
+<div class="gd-quizcount" id="gd-score">Правильних спроб: 0 із 0</div>
+</div>
+</section>
+</div>
+<footer class="gd-footer"><span>H — основа перпендикуляра, B — довільна точка прямої l.</span><span>Тема: відстань від точки до прямої</span></footer>
+</div></div></main>
+<script>
+(function(){
+  'use strict';
+  const root=document.getElementById('geo-shortest-distance');
+  if(!root)return;
+  const q=s=>root.querySelector(s),qa=s=>Array.from(root.querySelectorAll(s));
+  const svg=q('.gd-diagram'),heightInput=q('#gd-height'),offsetInput=q('#gd-offset'),rotationInput=q('#gd-rotation');
+  const C={ink:'var(--g-text)',muted:'var(--g-muted)',teal:'var(--g-teal)',amber:'var(--g-amber)',brand:'var(--g-brand)',paper:'var(--g-paper)'};
+  const initial={h:5,b:4,rot:0};
+  const proof=[
+    {title:'Дано та довести',text:'Точка P лежить поза прямою l. Візьмемо довільну точку B на прямій l. Позначимо H — основу перпендикуляра з P на l.',formula:'P ∉ l, H ∈ l, B ∈ l<br>PH ≤ PB',detail:'Доведемо, що відрізок PH не довший за будь-який відрізок PB, а для B ≠ H — строго коротший.'},
+    {title:'Побудуємо перпендикуляр',text:'За теоремою про існування та єдиність перпендикуляра проведемо PH ⟂ l, де H — точка перетину.',formula:'PH ⟂ l<br>∠PHB = 90° (B ≠ H)',detail:'Якщо B ≠ H, точки P, H і B утворюють прямокутний трикутник PHB з прямим кутом при H.'},
+    {title:'Катет і гіпотенуза',text:'У прямокутному трикутнику PHB відрізок PB є гіпотенузою, а PH — катетом. Гіпотенуза більша за будь-який катет.',formula:'PB — гіпотенуза<br>PH — катет<br>⇒ PH &lt; PB',detail:'Отже, кожна похила, проведена з P до l, довша за перпендикуляр PH.'},
+    {title:'Висновок',text:'Якщо B ≠ H, маємо PH < PB. Якщо B = H, відрізки PB і PH збігаються. Оскільки B — довільна точка прямої, перпендикуляр є єдиним найкоротшим відрізком.',formula:'PH ≤ PB<br>Рівність лише при B = H<br>d(P, l) = PH',detail:'Довжину PH називають відстанню від точки P до прямої l. Якщо P належить l, ця відстань дорівнює нулю. Теорему доведено.'}
+  ];
+  const clamp=(v,min,max)=>Math.min(max,Math.max(min,v)),rad=d=>d*Math.PI/180;
+  const snap=v=>Math.round(v*2)/2;
+  const exact=n=>Math.abs(n*100-Math.round(n*100))<1e-8;
+  const num=n=>Number(n.toFixed(2)).toLocaleString('uk-UA',{maximumFractionDigits:2,useGrouping:false});
+  const len=n=>(exact(n)?'':'≈ ')+num(n);
+  const measure=s=>({ph:s.h,hb:Math.abs(s.b),pb:Math.hypot(s.h,s.b),diff:Math.hypot(s.h,s.b)-s.h});
+  const int=(a,b)=>a+Math.floor(Math.random()*(b-a+1)),pick=a=>a[int(0,a.length-1)];
+  let mode='explore',scene={...initial},proofScene={...initial},step=0;
+  let quizIndex=0,quiz,correct=0,attempts=0,answered=false,selected='',feedback='';
+  function makeQuiz(i){
+    const type=i%6;
+    const s={h:int(6,16)/2,b:pick([-6,-5,-4,-3,3,4,5,6]),rot:int(-25,25)};
+    const common={type:'choice',scene:s};
+    if(type===0)return {...common,prompt:'Який із відрізків на рисунку є найкоротшим шляхом від P до прямої l?',choices:[['pb','PB'],['ph','PH'],['hb','HB']],answer:'ph',explain:'PH — перпендикуляр від P до l. Похила PB довша; HB взагалі не сполучає P з прямою.'};
+    if(type===1)return {...common,prompt:'Точка B відмінна від H. Яке співвідношення між довжинами PH і PB завжди правильне?',choices:[['gt','PH > PB'],['eq','PH = PB'],['lt','PH < PB']],answer:'lt',explain:'PB — гіпотенуза прямокутного трикутника PHB, PH — його катет.'};
+    if(type===2){const h=int(3,7);s.h=h;return {...common,prompt:'Відстань від P до l дорівнює '+num(h)+' ум. од. Яка з довжин може бути довжиною похилої PB (B ≠ H)?',choices:[['short',num(h-1)+' ум. од.'],['larger',num(h+2)+' ум. од.'],['equal',num(h)+' ум. од.']],answer:'larger',explain:'Похила має бути строго довшою за перпендикуляр: PB > '+num(h)+'.'};}
+    if(type===3)return {...common,prompt:'За якої умови довжина PB точно дорівнює відстані від P до прямої l?',choices:[['different','B ≠ H'],['any','Для будь-якої точки B'],['same','B = H']],answer:'same',explain:'Рівність можлива тільки тоді, коли PB збігається з єдиним перпендикуляром PH.'};
+    if(type===4){
+      const [h,b,pb]=pick([[3,4,5],[4,3,5],[4.5,6,7.5],[6,4.5,7.5]]);
+      s.h=h;s.b=pick([-1,1])*b;
+      return {...common,prompt:'Відомо: PH = '+num(h)+', HB = '+num(b)+', PB = '+num(pb)+' ум. од. Чому дорівнює відстань від P до прямої l?',choices:[['b',num(b)+' ум. од.'],['pb',num(pb)+' ум. од.'],['h',num(h)+' ум. од.']],answer:'h',explain:'Відстань від точки до прямої — довжина перпендикуляра PH, тобто '+num(h)+' ум. од.'};
+    }
+    return {type:'construct',scene:s,prompt:'Знайди положення точки B, у якому відрізок PB буде найкоротшим. Перемісти B та перевір побудову.',explain:'B збігається з H: PB = PH. Це єдиний найкоротший відрізок.'};
+  }
+  quiz=makeQuiz(0);
+  const active=()=>mode==='proof'?proofScene:mode==='quiz'?quiz.scene:scene;
+  let W=360,H=320,scale=15,cx=180,cy=210,angle=0,drag=null;
+  const f=v=>Number(v.toFixed(3));
+  const transform=(x,y)=>({x:x*Math.cos(angle)-y*Math.sin(angle),y:x*Math.sin(angle)+y*Math.cos(angle)});
+  function screen(x,y){const p=transform(x,y);return {x:cx+scale*p.x,y:cy-scale*p.y}}
+  function world(x,y){const X=(x-cx)/scale,Y=(cy-y)/scale;return{x:X*Math.cos(angle)+Y*Math.sin(angle),y:-X*Math.sin(angle)+Y*Math.cos(angle)}}
+  function layout(s){
+    const r=svg.getBoundingClientRect();W=r.width||360;H=r.height||320;
+    angle=rad(s.rot);
+    const corners=[[-7.8,-1.4],[-7.8,8.8],[7.8,-1.4],[7.8,8.8]].map(p=>transform(...p));
+    const xmin=Math.min(...corners.map(p=>p.x)),xmax=Math.max(...corners.map(p=>p.x));
+    const ymin=Math.min(...corners.map(p=>p.y)),ymax=Math.max(...corners.map(p=>p.y));
+    scale=Math.max(1,Math.min((W-46)/(xmax-xmin),(H-57)/(ymax-ymin)));
+    cx=W/2-scale*(xmin+xmax)/2;cy=H/2+scale*(ymin+ymax)/2;
+    svg.setAttribute('viewBox','0 0 '+W+' '+H);
+  }
+  function segment(ax,ay,bx,by,color,width=2,extra=''){
+    const p=screen(ax,ay),r=screen(bx,by);
+    return '<line x1="'+f(p.x)+'" y1="'+f(p.y)+'" x2="'+f(r.x)+'" y2="'+f(r.y)+'" stroke="'+color+'" stroke-width="'+width+'" stroke-linecap="round" '+extra+'/>';
+  }
+  function textAt(x,y,label,color=C.ink,dx=0,dy=0,anchor='middle'){
+    const p=screen(x,y);
+    const X=clamp(p.x+dx,14,W-14),Y=clamp(p.y+dy,13,H-7);
+    return '<text x="'+f(X)+'" y="'+f(Y)+'" text-anchor="'+anchor+'" fill="'+color+'" font-size="15" font-weight="650" stroke="'+C.paper+'" stroke-width="4" paint-order="stroke" stroke-linejoin="round">'+label+'</text>';
+  }
+  function point(x,y,label,color,dx,dy,handle){
+    const p=screen(x,y);
+    return '<circle cx="'+f(p.x)+'" cy="'+f(p.y)+'" r="'+(handle?5.6:3.4)+'" stroke="'+color+'" stroke-width="'+(handle?2.4:1)+'" fill="'+(handle?C.paper:color)+'"/>'+
+      textAt(x,y,label,color,dx,dy)+
+      (handle?'<circle data-handle="'+handle+'" cx="'+f(p.x)+'" cy="'+f(p.y)+'" r="19" fill="transparent" style="cursor:grab"/>':'');
+  }
+  function lineBase(){
+    const o=screen(0,0),v={x:scale*Math.cos(angle),y:-scale*Math.sin(angle)};
+    let lo=-Infinity,hi=Infinity;
+    for(const [p,d,min,max] of [[o.x,v.x,15,W-15],[o.y,v.y,18,H-20]]){
+      if(Math.abs(d)<1e-8){if(p<min||p>max)return '';continue}
+      const a=(min-p)/d,b=(max-p)/d;lo=Math.max(lo,Math.min(a,b));hi=Math.min(hi,Math.max(a,b));
+    }
+    return segment(lo,0,hi,0,C.ink,2.1)+textAt(hi-.40,0,'l',C.ink,0,-11);
+  }
+  function rightAngle(s){
+    const b=s.b<0?-1:1,k=Math.min(.75,15/scale);
+    return segment(b*k,0,b*k,k,C.teal,1.7)+segment(b*k,k,0,k,C.teal,1.7);
+  }
+  function triangle(s){
+    const points=[screen(0,s.h),screen(0,0),screen(s.b,0)];
+    return '<polygon points="'+points.map(p=>f(p.x)+','+f(p.y)).join(' ')+'" fill="'+C.teal+'" fill-opacity=".12"/>';
+  }
+  function draw(){
+    const s=active(),m=measure(s),inProof=mode==='proof',canP=mode==='explore',canB=canP||(mode==='quiz'&&quiz.type==='construct'&&!answered),equal=s.b===0;
+    layout(s);
+    const showPerp=!inProof||step>=1,showSlope=!equal;
+    let html='<title>Перпендикуляр як найкоротший відрізок</title>';
+    if(inProof&&step===2&&!equal)html+=triangle(s);
+    html+=lineBase();
+    if(showPerp)html+=segment(0,s.h,0,0,C.teal,3.1)+rightAngle(s);
+    if(showSlope)html+=segment(0,s.h,s.b,0,C.amber,2.7);
+    if(inProof&&step===2&&!equal)html+=segment(0,0,s.b,0,C.teal,2.1);
+    if(showPerp&&equal)html+=point(0,0,'H = B',C.teal,0,21,canB?'B':null);
+    else {
+      if(showPerp)html+=point(0,0,'H',C.teal,0,18,null);
+      const close=Math.abs(s.b)*scale<35;
+      html+=point(s.b,0,'B',C.amber,close?(s.b<0?-13:13):0,close?34:19,canB?'B':null);
+    }
+    html+=point(0,s.h,'P',C.ink,0,-14,canP?'P':null);
+    svg.innerHTML=html;
+    svg.setAttribute('aria-label','P поза прямою l. '+(inProof?proof[step].title:('PH = '+num(m.ph)+', PB '+(exact(m.pb)?'= ':'≈ ')+num(m.pb)+'. '+(equal?'B збігається з H.':'B відмінна від H.'))));
+    heightInput.value=s.h;offsetInput.value=s.b;rotationInput.value=s.rot;
+    q('#gd-heightout').textContent=num(s.h);
+    q('#gd-offsetout').textContent=s.b===0?'0':(s.b>0?'+':'−')+num(Math.abs(s.b));
+    q('#gd-rotationout').textContent=s.rot+'°';
+    if(mode==='explore'){
+      q('#gd-ph').textContent=num(m.ph);q('#gd-pb').textContent=len(m.pb);
+      const max=Math.hypot(8,7);
+      q('#gd-bar-perp').style.width=100*m.ph/max+'%';q('#gd-bar-oblique').style.width=100*m.pb/max+'%';
+      q('#gd-bar-oblique').style.background=equal?C.teal:C.amber;
+      q('#gd-pb').className=equal?'gd-tealtext':'gd-ambertext';
+      const l=q('#gd-pb-label');l.className=equal?'gd-tealtext':'gd-ambertext';l.textContent=equal?'PB — збігається з PH':'PB — похила';
+      q('#gd-relation').textContent=equal?'PH = PB':'PH < PB';
+      q('#gd-difference').textContent='Різниця довжин: '+len(m.diff);
+      q('#gd-insight').textContent=equal?'Точка B збігається з H. Відрізок PB став перпендикуляром PH і досяг найменшої можливої довжини.':'Якщо B ≠ H, відрізок PB є похилою і завжди довший за PH.';
+      q('#gd-pythagoras').textContent='PB² = PH² + HB² = '+num(s.h*s.h)+' + '+num(s.b*s.b)+' = '+num(s.h*s.h+s.b*s.b);
+      q('#gd-pythagoras-detail').textContent=equal?'При B = H маємо HB = 0, тому PB = PH (вироджений випадок, без застосування теореми Піфагора).':'У прямокутному трикутнику HB² > 0, тому PB² > PH², а отже PB > PH.';
+      if(equal)q('#gd-pythagoras').textContent='HB = 0; PB = PH = '+num(m.ph);
+    }else if(mode==='quiz'&&quiz.type==='construct'){
+      q('#gd-quiz-ph').textContent=num(m.ph);q('#gd-quiz-pb').textContent=len(m.pb);
+    }
+  }
+  function controls(){
+    const explore=mode==='explore',construct=mode==='quiz'&&quiz.type==='construct';
+    q('#gd-controls').hidden=!explore&&!construct;
+    q('#gd-heightbox').hidden=!explore;q('#gd-rotationbox').hidden=!explore;
+    q('#gd-offsetbox').hidden=!explore&&!construct;q('#gd-reset').hidden=!explore;
+    offsetInput.disabled=construct&&answered;
+    q('#gd-draghint').hidden=!explore&&!construct;
+    q('#gd-draghint').textContent=explore?'✥ Перетягни P або B':'✥ Перетягни B';
+    q('#gd-boardcaption').textContent=explore?'P рухається вздовж перпендикуляра, B — уздовж прямої l. Довжини наведено в умовних одиницях.':mode==='proof'?'На рисунку розглядаємо B ≠ H. Випадок B = H розглянуто у висновку.':construct?'B рухається вздовж прямої l. Довжини в умовних одиницях.':'H — основа перпендикуляра PH.';
+  }
+  function setStep(n){
+    if(n<0||n>=proof.length)return;
+    step=n;const p=proof[n];
+    q('#gd-stepnav').innerHTML=proof.map((v,i)=>'<button type="button" data-step="'+i+'" aria-pressed="'+(i===n)+'" aria-label="Крок '+(i+1)+': '+v.title+'">'+(i+1)+'</button>').join('');
+    q('#gd-step-label').textContent='Крок '+(n+1)+' з '+proof.length;
+    q('#gd-proof-title').textContent=p.title;q('#gd-proof-text').textContent=p.text;
+    q('#gd-proof-formula').innerHTML=p.formula;q('#gd-proof-detail').textContent=p.detail;
+    q('#gd-prev').disabled=n===0;q('#gd-next').innerHTML=n===proof.length-1?'До практики <span aria-hidden="true">→</span>':'Далі <span aria-hidden="true">›</span>';
+    draw();
+  }
+  function renderQuiz(){
+    q('#gd-question').textContent=quiz.prompt;q('#gd-options').hidden=quiz.type==='construct';
+    q('#gd-quizconstruction').hidden=quiz.type!=='construct';
+    if(quiz.type==='choice'){
+      q('#gd-options').innerHTML=quiz.choices.map(([v,t])=>'<button type="button" class="gd-option" data-answer="'+v+'">'+t+'</button>').join('');
+      if(answered)qa('[data-answer]').forEach(b=>{b.disabled=true;if(b.dataset.answer===quiz.answer)b.dataset.result='correct';else if(b.dataset.answer===selected)b.dataset.result='wrong'});
+    }else q('#gd-checkconstruction').disabled=answered;
+    q('#gd-feedback').textContent=feedback||(quiz.type==='choice'?'Обери відповідь.':'Побудуй найкоротший відрізок і натисни «Перевірити побудову».');
+    q('#gd-score').textContent='Правильних спроб: '+correct+' із '+attempts;
+    controls();draw();
+  }
+  function setMode(next){
+    if(!['explore','proof','quiz'].includes(next))return;
+    if(next==='proof'&&mode!=='proof'){
+      proofScene={...scene,b:scene.b===0?4:scene.b};step=0;
+    }
+    mode=next;
+    qa('[data-mode]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.mode===mode)));
+    qa('[data-panel]').forEach(p=>p.hidden=p.dataset.panel!==mode);
+    controls();
+    if(mode==='proof')setStep(step);
+    else if(mode==='quiz')renderQuiz();else draw();
+  }
+  function updateB(v){
+    if(!Number.isFinite(v)||mode==='proof'||(mode==='quiz'&&(quiz.type!=='construct'||answered)))return;
+    active().b=snap(clamp(v,-7,7));
+    if(mode==='quiz'&&feedback){feedback='';q('#gd-feedback').textContent='Перевір побудову, коли будеш готовий.'}
+    draw();
+  }
+  root.addEventListener('click',e=>{
+    const b=e.target.closest('button');if(!b)return;
+    if(b.dataset.mode)setMode(b.dataset.mode);
+    else if(b.dataset.goto)setMode(b.dataset.goto);
+    else if(b.dataset.step!==undefined)setStep(Number(b.dataset.step));
+    else if(b.id==='gd-prev')setStep(step-1);
+    else if(b.id==='gd-next'){if(step===proof.length-1)setMode('quiz');else setStep(step+1)}
+    else if(b.id==='gd-align')updateB(0);
+    else if(b.id==='gd-reset'){scene={...initial};draw()}
+    else if(b.id==='gd-newquiz'){
+      quiz=makeQuiz(++quizIndex);answered=false;selected='';feedback='';renderQuiz();
+    }else if(b.id==='gd-checkconstruction'&&!answered&&quiz.type==='construct'){
+      attempts++;answered=quiz.scene.b===0;
+      if(answered){correct++;feedback='Правильно! '+quiz.explain}
+      else feedback='Поки що B не збігається з H, тому PB довший за PH. Спробуй наблизити B до H.';
+      renderQuiz();
+    }else if(b.dataset.answer!==undefined&&!answered&&quiz.type==='choice'){
+      selected=b.dataset.answer;answered=true;attempts++;
+      const valid=selected===quiz.answer;if(valid)correct++;
+      feedback=(valid?'Правильно! ':'Не зовсім. ')+quiz.explain;renderQuiz();
+    }
+  });
+  heightInput.addEventListener('input',()=>{if(mode==='explore'){scene.h=snap(clamp(Number(heightInput.value),2,8));draw()}});
+  offsetInput.addEventListener('input',()=>updateB(Number(offsetInput.value)));
+  rotationInput.addEventListener('input',()=>{if(mode==='explore'){scene.rot=clamp(Number(rotationInput.value),-35,35);draw()}});
+  svg.addEventListener('pointerdown',e=>{
+    const target=e.target.closest('[data-handle]');
+    if(!target||drag||mode==='proof'||(mode==='quiz'&&(quiz.type!=='construct'||answered)))return;
+    const handle=target.dataset.handle;if(handle==='P'&&mode!=='explore')return;
+    e.preventDefault();drag={id:e.pointerId,handle};svg.setPointerCapture(e.pointerId);
+  });
+  svg.addEventListener('pointermove',e=>{
+    if(!drag||drag.id!==e.pointerId)return;
+    const r=svg.getBoundingClientRect(),p=world(e.clientX-r.left,e.clientY-r.top);
+    if(drag.handle==='P'&&mode==='explore'){scene.h=snap(clamp(p.y,2,8));draw()}
+    else if(drag.handle==='B')updateB(p.x);
+  });
+  function stop(e){if(drag&&drag.id===e.pointerId){drag=null;if(svg.hasPointerCapture(e.pointerId))svg.releasePointerCapture(e.pointerId)}}
+  svg.addEventListener('pointerup',stop);svg.addEventListener('pointercancel',stop);svg.addEventListener('lostpointercapture',stop);
+  if(typeof ResizeObserver!=='undefined')new ResizeObserver(draw).observe(svg);
+  setMode('explore');
+})();
+</script>
+</body></html>
