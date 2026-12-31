@@ -1,0 +1,281 @@
+<!doctype html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Інтерактивна геометрична лабораторія: вертикальні кути, дослідження, покрокове доведення та самоперевірка.">
+<title>Теорема про вертикальні кути · GeoDraw</title>
+<style>
+:root{color-scheme:light dark}
+*{box-sizing:border-box}
+body{margin:0;background:light-dark(#eef3f7,#111720);color:light-dark(#172b3a,#e9eff5);font:16px/1.5 system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+.gd-shell{max-width:1150px;margin:auto;padding:22px 16px 48px}
+.gd-back{display:inline-block;color:light-dark(#124f5a,#80e2d5);margin:0 0 12px;font-weight:650;text-decoration:none;font-size:14px}
+.gd-back:hover{text-decoration:underline}
+#geo-vertical{--g-bg:light-dark(#f8fafc,#151b25);--g-paper:light-dark(#fff,#202835);--g-border:light-dark(#d9e1e8,#384454);--g-text:light-dark(#172b3a,#e9eff5);--g-muted:light-dark(#526878,#a6b7c6);--g-brand:light-dark(#124f5a,#80e2d5);--g-teal:light-dark(#007f78,#63dbc4);--g-amber:light-dark(#a45d0c,#ffbd70);--g-tint:light-dark(#e9f6f3,#1b393d);--g-dot:light-dark(#bfcfd8,#445565);--g-action:#086c69;--g-success:light-dark(#00744c,#8de3ad);--g-error:light-dark(#b13232,#ffaaaa);color:var(--g-text);font:16px/1.5 system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;width:100%}
+#geo-vertical .gd-page{background:var(--g-bg);border:1px solid var(--g-border);border-radius:14px;overflow:hidden}
+#geo-vertical .gd-header{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:14px 20px;background:var(--g-paper);border-bottom:1px solid var(--g-border);flex-wrap:wrap}
+#geo-vertical .gd-brand{font-size:21px;font-weight:700;letter-spacing:-.7px;display:flex;align-items:center;gap:8px;color:var(--g-brand)}
+#geo-vertical .gd-logo{display:grid;place-items:center;width:32px;height:32px;border-radius:8px;background:var(--g-tint);font-size:24px;line-height:1}
+#geo-vertical .gd-breadcrumb,#geo-vertical .gd-kicker{color:var(--g-muted);font-size:13px}
+#geo-vertical .gd-intro{padding:24px 20px 18px}
+#geo-vertical h1{font-size:clamp(25px,3.6vw,34px);line-height:1.16;letter-spacing:-.6px;margin:5px 0 10px;font-weight:680}
+#geo-vertical .gd-theorem{font-size:19px;font-weight:650;color:var(--g-brand);margin:0 0 4px}
+#geo-vertical .gd-subtitle{color:var(--g-muted);max-width:76ch;margin:0;line-height:1.55}
+#geo-vertical .gd-tabs{display:flex;gap:18px;padding:0 20px;border-bottom:1px solid var(--g-border);flex-wrap:wrap}
+#geo-vertical button{font:inherit;color:inherit;touch-action:manipulation}
+#geo-vertical button:not(:disabled){cursor:pointer}
+#geo-vertical button:disabled{opacity:.45;cursor:default}
+#geo-vertical button:focus-visible,#geo-vertical input:focus-visible{outline:3px solid var(--g-teal);outline-offset:3px}
+#geo-vertical .gd-tabs button{border:0;background:transparent;color:var(--g-muted);padding:11px 3px;border-bottom:3px solid transparent;display:flex;align-items:center;gap:6px;font-weight:550}
+#geo-vertical .gd-tabs button[aria-pressed=true]{border-bottom-color:var(--g-teal);color:var(--g-brand)}
+#geo-vertical .gd-icon{display:inline-block;text-align:center;width:1em;flex:none}
+#geo-vertical .gd-workspace{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(285px,1fr);gap:16px;padding:18px 20px}
+#geo-vertical .gd-board,#geo-vertical .gd-side{background:var(--g-paper);border:1px solid var(--g-border);border-radius:11px;min-width:0}
+#geo-vertical .gd-board{overflow:hidden;align-self:start}
+#geo-vertical .gd-boardtop{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:12px 14px;border-bottom:1px solid var(--g-border);font-weight:600;flex-wrap:wrap}
+#geo-vertical .gd-draghint{font-size:13px;font-weight:400;display:flex;gap:5px;align-items:center;color:var(--g-muted)}
+#geo-vertical .gd-diagram{display:block;width:100%;height:clamp(300px,40vw,405px);background-image:radial-gradient(var(--g-dot) .65px,transparent .65px);background-size:17px 17px;touch-action:pan-y}
+#geo-vertical .gd-boardcontrols{padding:12px 14px;border-top:1px solid var(--g-border);display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+#geo-vertical .gd-rangebox{flex:1;min-width:140px}
+#geo-vertical .gd-rangebox label{display:flex;justify-content:space-between;align-items:center;color:var(--g-muted);font-size:13px}
+#geo-vertical #gd-angleout{font-size:17px;font-weight:650;color:var(--g-teal);font-variant-numeric:tabular-nums}
+#geo-vertical input[type=range]{width:100%;margin:9px 0 3px;accent-color:var(--g-action)}
+#geo-vertical .gd-reset,#geo-vertical .gd-secondary,#geo-vertical .gd-primary{display:inline-flex;gap:6px;align-items:center;justify-content:center;padding:9px 13px;border:1px solid var(--g-border);border-radius:7px;background:var(--g-paper);font-weight:550;min-height:42px}
+#geo-vertical .gd-reset{color:var(--g-muted)}
+#geo-vertical .gd-primary{background:var(--g-action);color:#fff;border-color:var(--g-action)}
+#geo-vertical .gd-side{padding:18px}
+#geo-vertical h2{font-size:20px;letter-spacing:-.25px;font-weight:650;margin:0 0 6px}
+#geo-vertical p{margin:0 0 12px}
+#geo-vertical .gd-side p{color:var(--g-muted)}
+#geo-vertical .gd-pair{border-bottom:1px solid var(--g-border);padding:11px 0}
+#geo-vertical .gd-pairhead{display:flex;align-items:center;gap:8px;color:var(--g-muted);font-size:13px}
+#geo-vertical .gd-dot{width:9px;height:9px;border-radius:50%;background:var(--g-teal);flex:none}
+#geo-vertical .gd-dot.gd-amber{background:var(--g-amber)}
+#geo-vertical .gd-equation,#geo-vertical .gd-values{display:grid;grid-template-columns:1fr 24px 1fr;text-align:center;align-items:center;font-variant-numeric:tabular-nums}
+#geo-vertical .gd-equation{font-size:14px;margin-top:7px}
+#geo-vertical .gd-values{font-size:27px;line-height:1.3;letter-spacing:-.6px}
+#geo-vertical .gd-values strong{font-weight:650}
+#geo-vertical .gd-tealtext{color:var(--g-teal)}
+#geo-vertical .gd-ambertext{color:var(--g-amber)}
+#geo-vertical .gd-check{display:flex;align-items:center;gap:8px;margin:13px 0;color:var(--g-muted);font-size:14px;cursor:pointer}
+#geo-vertical input[type=checkbox]{accent-color:var(--g-action);width:18px;height:18px}
+#geo-vertical .gd-insight{display:flex;gap:8px;background:var(--g-tint);border-radius:8px;padding:12px;margin-bottom:12px;color:var(--g-brand);font-size:14px}
+#geo-vertical .gd-insight p{font-size:13px;color:var(--g-text);margin:2px 0 0}
+#geo-vertical .gd-side .gd-primary[data-goto]{width:100%}
+#geo-vertical .gd-footer{display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;padding:0 20px 15px;color:var(--g-muted);font-size:13px}
+#geo-vertical .gd-stepnav{display:flex;align-items:center;gap:6px;margin:0 0 15px}
+#geo-vertical .gd-stepnav button{flex:none;width:35px;height:35px;border-radius:50%;border:1px solid var(--g-border);background:var(--g-paper);font-weight:600;color:var(--g-muted)}
+#geo-vertical .gd-stepnav button[aria-pressed=true]{background:var(--g-action);color:#fff;border-color:var(--g-action)}
+#geo-vertical .gd-stepnav span{height:1px;background:var(--g-border);flex:1}
+#geo-vertical .gd-proof-formula{background:var(--g-tint);color:var(--g-brand);font-size:19px;font-weight:600;padding:15px 8px;border-radius:8px;text-align:center;line-height:1.8;margin:14px 0;overflow-wrap:anywhere}
+#geo-vertical .gd-stepdetail{font-size:14px;color:var(--g-muted);min-height:75px}
+#geo-vertical .gd-proofbottom{display:flex;justify-content:space-between;gap:8px;margin-top:18px}
+#geo-vertical .gd-options{display:flex;flex-direction:column;gap:8px;margin:14px 0}
+#geo-vertical .gd-option{background:var(--g-paper);border:1px solid var(--g-border);border-radius:8px;padding:11px;text-align:left;font-weight:550}
+#geo-vertical .gd-option[data-result=correct]{border-color:var(--g-success);color:var(--g-success);background:var(--g-tint);opacity:1}
+#geo-vertical .gd-option[data-result=wrong]{border-color:var(--g-error);color:var(--g-error);opacity:1}
+#geo-vertical #gd-feedback{min-height:55px;font-size:14px;margin:8px 0;color:var(--g-muted)}
+#geo-vertical .gd-wide{width:100%}
+#geo-vertical .gd-quizcount{font-size:13px;color:var(--g-muted);margin-top:10px;text-align:center}
+#geo-vertical [hidden]{display:none!important}
+@media(max-width:730px){.gd-shell{padding:10px 8px 25px}#geo-vertical .gd-workspace{grid-template-columns:1fr;padding:12px;gap:12px}#geo-vertical .gd-intro{padding:17px 14px 13px}#geo-vertical .gd-header{padding:12px 14px}#geo-vertical .gd-tabs{padding:0 12px;gap:10px}#geo-vertical .gd-tabs button{font-size:14px;gap:4px}#geo-vertical .gd-footer{padding:0 14px 14px}#geo-vertical .gd-diagram{height:300px}}
+@media(max-width:390px){#geo-vertical .gd-tabs{gap:8px}#geo-vertical .gd-tabs button{font-size:12px}#geo-vertical .gd-tabs .gd-icon{display:none}#geo-vertical .gd-diagram{height:270px}#geo-vertical .gd-boardcontrols{gap:8px}}
+@media(pointer:coarse){#geo-vertical button{min-height:44px}#geo-vertical .gd-stepnav button{width:44px;height:44px}#geo-vertical .gd-rangebox input{min-height:28px}}
+</style>
+</head>
+<body><main class="gd-shell">
+<a class="gd-back" href="../">← Додаткові матеріали</a>
+<div id="geo-vertical">
+  <div class="gd-page">
+    <header class="gd-header">
+      <div class="gd-brand"><span class="gd-logo" aria-hidden="true">⌖</span>GeoDraw</div>
+      <span class="gd-breadcrumb">Планіметрія / 7 клас</span>
+    </header>
+    <section class="gd-intro">
+      <div class="gd-kicker">Початкові геометричні відомості</div>
+      <h1>Теорема про вертикальні кути</h1>
+      <p class="gd-theorem">Вертикальні кути рівні.</p>
+      <p class="gd-subtitle">Кути, утворені двома прямими, що перетинаються, називаються вертикальними, якщо сторони одного кута є протилежними променями сторін другого.</p>
+    </section>
+    <nav class="gd-tabs" aria-label="Режим роботи">
+      <button type="button" data-mode="explore" aria-pressed="true"><span class="gd-icon" aria-hidden="true">✥</span> Дослідження</button>
+      <button type="button" data-mode="proof" aria-pressed="false"><span class="gd-icon" aria-hidden="true">≡</span> Доведення</button>
+      <button type="button" data-mode="quiz" aria-pressed="false"><span class="gd-icon" aria-hidden="true">✓</span> Практика</button>
+    </nav>
+    <div class="gd-workspace">
+      <section class="gd-board">
+        <div class="gd-boardtop"><span>Геометрична побудова</span><span class="gd-draghint"><span aria-hidden="true">✥</span> Перетягни B або D</span></div>
+        <svg class="gd-diagram" role="img" aria-label="Дві прямі AC і BD перетинаються в точці O" xmlns="http://www.w3.org/2000/svg"></svg>
+        <div class="gd-boardcontrols">
+          <div class="gd-rangebox">
+            <label for="gd-theta">Кут AOB <output id="gd-angleout" for="gd-theta">58°</output></label>
+            <input type="range" id="gd-theta" min="18" max="162" step="1" value="58"/>
+          </div>
+          <button type="button" class="gd-reset" aria-label="Відновити початкову побудову"><span aria-hidden="true">↺</span> Скинути</button>
+        </div>
+      </section>
+      <section class="gd-side">
+        <div data-panel="explore">
+          <h2>Порівняй кути</h2>
+          <p>Зміни положення прямої BD. Що відбувається з протилежними кутами?</p>
+          <div class="gd-pair">
+            <div class="gd-pairhead"><span class="gd-dot gd-teal"></span> Перша пара</div>
+            <div class="gd-equation"><span>∠AOB</span><span>=</span><span>∠COD</span></div>
+            <div class="gd-values gd-tealtext"><strong data-val="theta">58°</strong><span>=</span><strong data-val="theta">58°</strong></div>
+          </div>
+          <div class="gd-pair">
+            <div class="gd-pairhead"><span class="gd-dot gd-amber"></span> Друга пара</div>
+            <div class="gd-equation"><span>∠BOC</span><span>=</span><span>∠DOA</span></div>
+            <div class="gd-values gd-ambertext"><strong data-val="other">122°</strong><span>=</span><strong data-val="other">122°</strong></div>
+          </div>
+          <label class="gd-check"><input type="checkbox" id="gd-measures" checked/> Показувати градусні міри на кресленні</label>
+          <div class="gd-insight"><span aria-hidden="true">◇</span><div><b>Зроби висновок</b><p>Яким би не був кут між прямими, протилежні кути мають однакові градусні міри.</p></div></div>
+          <button type="button" class="gd-primary" data-goto="proof">Перейти до доведення <span aria-hidden="true">→</span></button>
+        </div>
+        <div data-panel="proof" hidden>
+          <div class="gd-stepnav" aria-label="Кроки доведення">
+            <button type="button" data-step="0" aria-pressed="true" aria-label="Крок 1: дано">1</button><span></span>
+            <button type="button" data-step="1" aria-pressed="false" aria-label="Крок 2: перші суміжні кути">2</button><span></span>
+            <button type="button" data-step="2" aria-pressed="false" aria-label="Крок 3: другі суміжні кути">3</button><span></span>
+            <button type="button" data-step="3" aria-pressed="false" aria-label="Крок 4: висновок">4</button>
+          </div>
+          <div aria-live="polite">
+            <div class="gd-kicker" id="gd-step-label">Крок 1 з 4</div>
+            <h2 id="gd-proof-title">Дано</h2>
+            <p id="gd-proof-text"></p>
+            <div class="gd-proof-formula" id="gd-proof-formula"></div>
+            <div class="gd-stepdetail" id="gd-proof-detail"></div>
+          </div>
+          <div class="gd-proofbottom"><button type="button" class="gd-secondary" id="gd-prev"><span aria-hidden="true">‹</span> Назад</button><button type="button" class="gd-primary" id="gd-next">Далі <span aria-hidden="true">›</span></button></div>
+        </div>
+        <div data-panel="quiz" hidden>
+          <h2>Перевір себе</h2>
+          <p id="gd-question"></p>
+          <div class="gd-options" id="gd-options"></div>
+          <div id="gd-feedback" aria-live="polite"></div>
+          <button type="button" class="gd-secondary gd-wide" id="gd-newquiz">Інше завдання <span aria-hidden="true">→</span></button>
+          <div class="gd-quizcount" id="gd-score"></div>
+        </div>
+      </section>
+    </div>
+    <footer class="gd-footer"><span>AC і BD — прямі, O — точка їх перетину.</span><span>Тема: кути та прямі</span></footer>
+  </div>
+</div></main>
+<noscript><p style="text-align:center">Для інтерактивної побудови потрібно ввімкнути JavaScript.</p></noscript>
+<script>
+
+(function(){
+  const root=document.getElementById('geo-vertical');
+  if(!root)return;
+  const svg=root.querySelector('.gd-diagram'), slider=root.querySelector('#gd-theta'), measures=root.querySelector('#gd-measures');
+  const q=s=>root.querySelector(s), qa=s=>[...root.querySelectorAll(s)];
+  let angle=58, mode='explore', step=0, width=0,height=0, dragging=null, quizIndex=0, answered=false, selectedAnswer=null, correct=0, attempts=0;
+  const quizCases=[{a:67,adj:false},{a:112,adj:true},{a:36,adj:false},{a:74,adj:true},{a:128,adj:false},{a:47,adj:true}];
+  const proof=[
+    {title:'Дано',text:'Прямі AC і BD перетинаються в точці O. Доведемо, що вертикальні кути AOB і COD рівні.',formula:'Довести: ∠AOB = ∠COD',detail:'Промені OA і OC — протилежні, так само як OB і OD.'},
+    {title:'Перші суміжні кути',text:'Кути AOB і BOC мають спільну сторону OB, а їхні інші сторони утворюють пряму AC.',formula:'∠AOB + ∠BOC = 180°',detail:'За властивістю суміжних кутів їх сума дорівнює 180°.'},
+    {title:'Другі суміжні кути',text:'Кути BOC і COD мають спільну сторону OC, а їхні інші сторони утворюють пряму BD.',formula:'∠BOC + ∠COD = 180°',detail:'В обох рівностях є однаковий доданок — кут BOC.'},
+    {title:'Висновок',text:'Віднімемо ∠BOC від обох рівностей. Тоді кути AOB і COD мають однакову градусну міру.',formula:'∠AOB = 180° − ∠BOC<br>∠COD = 180° − ∠BOC<br>∠AOB = ∠COD',detail:'Так само доводимо рівність ∠BOC = ∠DOA. Теорему доведено.'}
+  ];
+  const point=(cx,cy,r,d)=>[cx+r*Math.cos(d*Math.PI/180),cy-r*Math.sin(d*Math.PI/180)];
+  function draw(){
+    const rect=svg.getBoundingClientRect();width=rect.width||350;height=rect.height||300;
+    svg.setAttribute('viewBox','0 0 '+width+' '+height);
+    const a=mode==='quiz'?quizCases[quizIndex%quizCases.length].a:angle;
+    const cx=width/2,cy=height/2, R=Math.min(width/2-43,height/2-40), ar=Math.min(R*.52,65), lr=Math.min(R*.8,99);
+    const pts=[point(cx,cy,R,0),point(cx,cy,R,a),point(cx,cy,R,180),point(cx,cy,R,a+180)];
+    const ends=[point(cx,cy,R+19,0),point(cx,cy,R+19,a),point(cx,cy,R+19,180),point(cx,cy,R+19,a+180)];
+    const starts=[0,a,180,180+a], stops=[a,180,180+a,360], vals=[a,180-a,a,180-a], names=['AOB','BOC','COD','DOA'];
+    let show=[true,true,true,true];
+    if(mode==='proof')show=step===0||step===3?[true,false,true,false]:step===1?[true,true,false,false]:[false,true,true,false];
+    if(mode==='quiz')show=[true,false,!quizCases[quizIndex%quizCases.length].adj,quizCases[quizIndex%quizCases.length].adj];
+    let s='<title>Вертикальні кути: прямі AC та BD</title>';
+    for(let i=0;i<4;i++){
+      const color=i%2?'var(--g-amber)':'var(--g-teal)',u=point(cx,cy,ar,starts[i]),v=point(cx,cy,ar,stops[i]);
+      if(show[i]){
+        s+='<path d="M '+cx+' '+cy+' L '+u.join(' ')+' A '+ar+' '+ar+' 0 0 0 '+v.join(' ')+' Z" fill="'+color+'" fill-opacity=".13"/>';
+        s+='<path d="M '+u.join(' ')+' A '+ar+' '+ar+' 0 0 0 '+v.join(' ')+'" stroke="'+color+'" stroke-width="2.4" fill="none"/>';
+        if(i%2){const u2=point(cx,cy,ar-6,starts[i]),v2=point(cx,cy,ar-6,stops[i]);s+='<path d="M '+u2.join(' ')+' A '+(ar-6)+' '+(ar-6)+' 0 0 0 '+v2.join(' ')+'" stroke="'+color+'" stroke-width="1.5" fill="none"/>'}
+      }
+      let value='';
+      if(mode==='quiz'){if(i===0)value=vals[0]+'°';if(i===(quizCases[quizIndex%quizCases.length].adj?3:2))value=answered?(vals[i]+'°'):'?'}
+      else if(measures.checked && show[i])value=vals[i]+'°';
+      if(value){
+        const p=point(cx,cy,lr,(starts[i]+stops[i])/2);
+        s+='<text x="'+p[0]+'" y="'+(p[1]+4)+'" fill="'+color+'" font-size="15" font-weight="650" text-anchor="middle" paint-order="stroke" stroke="var(--g-paper)" stroke-width="4" stroke-linejoin="round">'+value+'</text>';
+      }
+    }
+    s+='<path d="M '+ends[0].join(' ')+' L '+ends[2].join(' ')+'" stroke="var(--g-text)" stroke-width="2" stroke-linecap="round"/>';
+    s+='<path d="M '+ends[1].join(' ')+' L '+ends[3].join(' ')+'" stroke="var(--g-brand)" stroke-width="2.5" stroke-linecap="round"/>';
+    pts.forEach((p,i)=>{
+      const movable=(i===1||i===3)&&mode!=='quiz', lab=point(cx,cy,R+26, [0,a,180,a+180][i]);
+      s+='<circle cx="'+p[0]+'" cy="'+p[1]+'" r="'+(movable?6:4)+'" fill="'+(movable?'var(--g-paper)':'var(--g-text)')+'" stroke="'+(movable?'var(--g-teal)':'var(--g-text)')+'" stroke-width="'+(movable?2.6:1)+'"/>';
+      s+='<text x="'+lab[0]+'" y="'+(lab[1]+4)+'" font-size="15" font-weight="650" fill="var(--g-text)" text-anchor="middle" stroke="var(--g-paper)" stroke-width="4" paint-order="stroke">'+['A','B','C','D'][i]+'</text>';
+      if(movable)s+='<circle data-handle="'+i+'" cx="'+p[0]+'" cy="'+p[1]+'" r="22" fill="transparent" style="cursor:grab;touch-action:none"/>';
+    });
+    s+='<circle cx="'+cx+'" cy="'+cy+'" r="3.5" fill="var(--g-text)"/><text x="'+(cx+8)+'" y="'+(cy+17)+'" fill="var(--g-text)" font-size="13" font-weight="600" paint-order="stroke" stroke="var(--g-paper)" stroke-width="3">O</text>';
+    svg.innerHTML=s;
+    q('#gd-angleout').textContent=angle+'°';
+    svg.setAttribute('aria-label', mode==='quiz'?'Прямі AC і BD перетинаються в O. Кут AOB дорівнює '+a+' градусів.':'Прямі AC і BD перетинаються в O. Кути AOB і COD: '+a+' градусів, BOC і DOA: '+(180-a)+' градусів.');
+    qa('[data-val=theta]').forEach(e=>e.textContent=angle+'°');
+    qa('[data-val=other]').forEach(e=>e.textContent=(180-angle)+'°');
+    slider.value=angle;
+  }
+  function updateAngle(v){angle=Math.round(Math.max(18,Math.min(162,v)));draw()}
+  function setMode(m){
+    mode=m;qa('[data-mode]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.mode===m)));
+    qa('[data-panel]').forEach(p=>p.hidden=p.dataset.panel!==m);
+    q('.gd-boardcontrols').hidden=m==='quiz';q('.gd-draghint').hidden=m==='quiz';
+    if(m==='proof')setStep(step);
+    else if(m==='quiz')renderQuiz(false);
+    draw();
+  }
+  function setStep(n){
+    step=n;const p=proof[n];
+    q('#gd-step-label').textContent='Крок '+(n+1)+' з 4';q('#gd-proof-title').textContent=p.title;q('#gd-proof-text').textContent=p.text;q('#gd-proof-formula').innerHTML=p.formula;q('#gd-proof-detail').textContent=p.detail;
+    qa('[data-step]').forEach(b=>b.setAttribute('aria-pressed',String(Number(b.dataset.step)===n)));
+    q('#gd-prev').disabled=n===0;q('#gd-next').innerHTML=n===3?'До практики <span aria-hidden="true">→</span>':'Далі <span aria-hidden="true">›</span>';
+    draw();
+  }
+  function renderQuiz(reset){
+    if(reset){answered=false;selectedAnswer=null;}
+    const c=quizCases[quizIndex%quizCases.length], target=c.adj?'DOA':'COD', answer=c.adj?180-c.a:c.a;
+    q('#gd-question').textContent='На рисунку ∠AOB = '+c.a+'°. Знайди ∠'+target+'.';
+    const options=[...new Set([c.a,180-c.a,Math.max(10,Math.round(c.a/2)),90])].sort((x,y)=>x-y);
+    q('#gd-options').innerHTML=options.map(v=>'<button type="button" class="gd-option" data-answer="'+v+'">'+v+'°</button>').join('');
+    q('#gd-feedback').textContent=answered?'Правильна відповідь: '+answer+'°.':'Обери одну відповідь.';
+    if(answered){qa('[data-answer]').forEach(b=>{b.disabled=true;if(Number(b.dataset.answer)===answer)b.dataset.result='correct';else if(Number(b.dataset.answer)===selectedAnswer)b.dataset.result='wrong'})}
+    q('#gd-score').textContent='Правильних відповідей: '+correct+' із '+attempts;
+    draw();
+  }
+  root.addEventListener('click',e=>{
+    const b=e.target.closest('button');if(!b)return;
+    if(b.dataset.mode)setMode(b.dataset.mode);
+    else if(b.dataset.goto)setMode(b.dataset.goto);
+    else if(b.dataset.step!==undefined)setStep(Number(b.dataset.step));
+    else if(b.id==='gd-prev'&&step>0)setStep(step-1);
+    else if(b.id==='gd-next'){if(step===3)setMode('quiz');else setStep(step+1)}
+    else if(b.classList.contains('gd-reset'))updateAngle(58);
+    else if(b.id==='gd-newquiz'){quizIndex++;renderQuiz(true)}
+    else if(b.dataset.answer!==undefined&&!answered){
+      const c=quizCases[quizIndex%quizCases.length], answer=c.adj?180-c.a:c.a, selected=Number(b.dataset.answer), good=answer===selected;
+      answered=true;selectedAnswer=selected;attempts++;if(good)correct++;
+      qa('[data-answer]').forEach(x=>{x.disabled=true;if(Number(x.dataset.answer)===answer)x.dataset.result='correct'});
+      if(!good)b.dataset.result='wrong';
+      q('#gd-feedback').textContent=(good?'Правильно! ':'Не зовсім. ')+(c.adj?'Суміжні кути в сумі дають 180°: '+(180-c.a)+'°.':'Вертикальні кути рівні: '+c.a+'°.');
+      q('#gd-score').textContent='Правильних відповідей: '+correct+' із '+attempts;draw();
+    }
+  });
+  slider.addEventListener('input',()=>updateAngle(Number(slider.value)));
+  measures.addEventListener('change',draw);
+  svg.addEventListener('pointerdown',e=>{const h=e.target.closest('[data-handle]');if(!h||mode==='quiz')return;e.preventDefault();dragging={id:e.pointerId,idx:Number(h.dataset.handle)};svg.setPointerCapture(e.pointerId)});
+  svg.addEventListener('pointermove',e=>{if(!dragging||dragging.id!==e.pointerId)return;const r=svg.getBoundingClientRect();let deg=Math.atan2(height/2-(e.clientY-r.top),e.clientX-r.left-width/2)*180/Math.PI;if(dragging.idx===3){deg+=180;if(deg>180)deg-=360}updateAngle(deg)});
+  function stop(e){if(dragging&&dragging.id===e.pointerId){dragging=null;if(svg.hasPointerCapture(e.pointerId))svg.releasePointerCapture(e.pointerId)}}
+  svg.addEventListener('pointerup',stop);svg.addEventListener('pointercancel',stop);svg.addEventListener('lostpointercapture',stop);
+  if(typeof ResizeObserver!=='undefined')new ResizeObserver(draw).observe(svg);
+  setStep(0);draw();
+})();
+
+</script>
+</body></html>
