@@ -1,0 +1,492 @@
+<!doctype html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Інтерактивна геометрична лабораторія: теорема про паралельність двох прямих, перпендикулярних до третьої.">
+<title>Паралельність двох прямих, перпендикулярних до третьої · GeoDraw</title>
+<style>
+:root{color-scheme:light dark}
+*{box-sizing:border-box}
+body{margin:0;background:light-dark(#eef3f7,#111720);color:light-dark(#172b3a,#e9eff5);font:16px/1.5 system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+.gd-shell{max-width:1150px;margin:auto;padding:22px 16px 48px}
+.gd-back{display:inline-block;color:light-dark(#124f5a,#80e2d5);margin:0 0 12px;font-weight:650;text-decoration:none;font-size:14px}
+.gd-back:hover{text-decoration:underline}
+#geo-perpendicular-parallel{--g-bg:light-dark(#f8fafc,#151b25);--g-paper:light-dark(#fff,#202835);--g-border:light-dark(#d9e1e8,#384454);--g-text:light-dark(#172b3a,#e9eff5);--g-muted:light-dark(#526878,#a6b7c6);--g-brand:light-dark(#124f5a,#80e2d5);--g-teal:light-dark(#007f78,#63dbc4);--g-amber:light-dark(#a45d0c,#ffbd70);--g-tint:light-dark(#e9f6f3,#1b393d);--g-dot:light-dark(#bfcfd8,#445565);--g-action:#086c69;--g-success:light-dark(#00744c,#8de3ad);--g-error:light-dark(#b13232,#ffaaaa);color:var(--g-text);font:16px/1.5 system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;width:100%}
+#geo-perpendicular-parallel .gd-page{background:var(--g-bg);border:1px solid var(--g-border);border-radius:14px;overflow:hidden}
+#geo-perpendicular-parallel .gd-header{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:14px 20px;background:var(--g-paper);border-bottom:1px solid var(--g-border);flex-wrap:wrap}
+#geo-perpendicular-parallel .gd-brand{font-size:21px;font-weight:700;letter-spacing:-.7px;display:flex;align-items:center;gap:8px;color:var(--g-brand)}
+#geo-perpendicular-parallel .gd-logo{display:grid;place-items:center;width:32px;height:32px;border-radius:8px;background:var(--g-tint);font-size:24px;line-height:1}
+#geo-perpendicular-parallel .gd-breadcrumb,#geo-perpendicular-parallel .gd-kicker{color:var(--g-muted);font-size:13px}
+#geo-perpendicular-parallel .gd-intro{padding:24px 20px 18px}
+#geo-perpendicular-parallel h1{font-size:clamp(25px,3.6vw,34px);line-height:1.16;letter-spacing:-.6px;margin:5px 0 10px;font-weight:680}
+#geo-perpendicular-parallel .gd-theorem{font-size:19px;font-weight:650;color:var(--g-brand);margin:0 0 4px}
+#geo-perpendicular-parallel .gd-subtitle{color:var(--g-muted);max-width:76ch;margin:0;line-height:1.55}
+#geo-perpendicular-parallel .gd-tabs{display:flex;gap:18px;padding:0 20px;border-bottom:1px solid var(--g-border);flex-wrap:wrap}
+#geo-perpendicular-parallel button{font:inherit;color:inherit;touch-action:manipulation}
+#geo-perpendicular-parallel button:not(:disabled){cursor:pointer}
+#geo-perpendicular-parallel button:disabled{opacity:.45;cursor:default}
+#geo-perpendicular-parallel button:focus-visible,#geo-perpendicular-parallel input:focus-visible{outline:3px solid var(--g-teal);outline-offset:3px}
+#geo-perpendicular-parallel .gd-tabs button{border:0;background:transparent;color:var(--g-muted);padding:11px 3px;border-bottom:3px solid transparent;display:flex;align-items:center;gap:6px;font-weight:550}
+#geo-perpendicular-parallel .gd-tabs button[aria-pressed=true]{border-bottom-color:var(--g-teal);color:var(--g-brand)}
+#geo-perpendicular-parallel .gd-icon{display:inline-block;text-align:center;width:1em;flex:none}
+#geo-perpendicular-parallel .gd-workspace{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(285px,1fr);gap:16px;padding:18px 20px}
+#geo-perpendicular-parallel .gd-board,#geo-perpendicular-parallel .gd-side{background:var(--g-paper);border:1px solid var(--g-border);border-radius:11px;min-width:0}
+#geo-perpendicular-parallel .gd-board{overflow:hidden;align-self:start}
+#geo-perpendicular-parallel .gd-boardtop{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:12px 14px;border-bottom:1px solid var(--g-border);font-weight:600;flex-wrap:wrap}
+#geo-perpendicular-parallel .gd-draghint{font-size:13px;font-weight:400;display:flex;gap:5px;align-items:center;color:var(--g-muted)}
+#geo-perpendicular-parallel .gd-diagram{display:block;width:100%;height:clamp(300px,40vw,405px);background-image:radial-gradient(var(--g-dot) .65px,transparent .65px);background-size:17px 17px;touch-action:pan-y}
+#geo-perpendicular-parallel .gd-boardcontrols{padding:12px 14px;border-top:1px solid var(--g-border);display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+#geo-perpendicular-parallel .gd-rangebox{flex:1;min-width:140px}
+#geo-perpendicular-parallel .gd-rangebox label{display:flex;justify-content:space-between;align-items:center;color:var(--g-muted);font-size:13px}
+#geo-perpendicular-parallel #gd-angleout{font-size:17px;font-weight:650;color:var(--g-teal);font-variant-numeric:tabular-nums}
+#geo-perpendicular-parallel input[type=range]{width:100%;margin:9px 0 3px;accent-color:var(--g-action)}
+#geo-perpendicular-parallel .gd-reset,#geo-perpendicular-parallel .gd-secondary,#geo-perpendicular-parallel .gd-primary{display:inline-flex;gap:6px;align-items:center;justify-content:center;padding:9px 13px;border:1px solid var(--g-border);border-radius:7px;background:var(--g-paper);font-weight:550;min-height:42px}
+#geo-perpendicular-parallel .gd-reset{color:var(--g-muted)}
+#geo-perpendicular-parallel .gd-primary{background:var(--g-action);color:#fff;border-color:var(--g-action)}
+#geo-perpendicular-parallel .gd-side{padding:18px}
+#geo-perpendicular-parallel h2{font-size:20px;letter-spacing:-.25px;font-weight:650;margin:0 0 6px}
+#geo-perpendicular-parallel p{margin:0 0 12px}
+#geo-perpendicular-parallel .gd-side p{color:var(--g-muted)}
+#geo-perpendicular-parallel .gd-pair{border-bottom:1px solid var(--g-border);padding:11px 0}
+#geo-perpendicular-parallel .gd-pairhead{display:flex;align-items:center;gap:8px;color:var(--g-muted);font-size:13px}
+#geo-perpendicular-parallel .gd-dot{width:9px;height:9px;border-radius:50%;background:var(--g-teal);flex:none}
+#geo-perpendicular-parallel .gd-dot.gd-amber{background:var(--g-amber)}
+#geo-perpendicular-parallel .gd-equation,#geo-perpendicular-parallel .gd-values{display:grid;grid-template-columns:1fr 24px 1fr;text-align:center;align-items:center;font-variant-numeric:tabular-nums}
+#geo-perpendicular-parallel .gd-equation{font-size:14px;margin-top:7px}
+#geo-perpendicular-parallel .gd-values{font-size:27px;line-height:1.3;letter-spacing:-.6px}
+#geo-perpendicular-parallel .gd-values strong{font-weight:650}
+#geo-perpendicular-parallel .gd-tealtext{color:var(--g-teal)}
+#geo-perpendicular-parallel .gd-ambertext{color:var(--g-amber)}
+#geo-perpendicular-parallel .gd-check{display:flex;align-items:center;gap:8px;margin:13px 0;color:var(--g-muted);font-size:14px;cursor:pointer}
+#geo-perpendicular-parallel input[type=checkbox]{accent-color:var(--g-action);width:18px;height:18px}
+#geo-perpendicular-parallel .gd-insight{display:flex;gap:8px;background:var(--g-tint);border-radius:8px;padding:12px;margin-bottom:12px;color:var(--g-brand);font-size:14px}
+#geo-perpendicular-parallel .gd-insight p{font-size:13px;color:var(--g-text);margin:2px 0 0}
+#geo-perpendicular-parallel .gd-side .gd-primary[data-goto]{width:100%}
+#geo-perpendicular-parallel .gd-footer{display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;padding:0 20px 15px;color:var(--g-muted);font-size:13px}
+#geo-perpendicular-parallel .gd-stepnav{display:flex;align-items:center;gap:6px;margin:0 0 15px}
+#geo-perpendicular-parallel .gd-stepnav button{flex:none;width:35px;height:35px;border-radius:50%;border:1px solid var(--g-border);background:var(--g-paper);font-weight:600;color:var(--g-muted)}
+#geo-perpendicular-parallel .gd-stepnav button[aria-pressed=true]{background:var(--g-action);color:#fff;border-color:var(--g-action)}
+#geo-perpendicular-parallel .gd-stepnav span{height:1px;background:var(--g-border);flex:1}
+#geo-perpendicular-parallel .gd-proof-formula{background:var(--g-tint);color:var(--g-brand);font-size:19px;font-weight:600;padding:15px 8px;border-radius:8px;text-align:center;line-height:1.8;margin:14px 0;overflow-wrap:anywhere}
+#geo-perpendicular-parallel .gd-stepdetail{font-size:14px;color:var(--g-muted);min-height:75px}
+#geo-perpendicular-parallel .gd-proofbottom{display:flex;justify-content:space-between;gap:8px;margin-top:18px}
+#geo-perpendicular-parallel .gd-options{display:flex;flex-direction:column;gap:8px;margin:14px 0}
+#geo-perpendicular-parallel .gd-option{background:var(--g-paper);border:1px solid var(--g-border);border-radius:8px;padding:11px;text-align:left;font-weight:550}
+#geo-perpendicular-parallel .gd-option[data-result=correct]{border-color:var(--g-success);color:var(--g-success);background:var(--g-tint);opacity:1}
+#geo-perpendicular-parallel .gd-option[data-result=wrong]{border-color:var(--g-error);color:var(--g-error);opacity:1}
+#geo-perpendicular-parallel #gd-feedback{min-height:55px;font-size:14px;margin:8px 0;color:var(--g-muted)}
+#geo-perpendicular-parallel .gd-wide{width:100%}
+#geo-perpendicular-parallel .gd-quizcount{font-size:13px;color:var(--g-muted);margin-top:10px;text-align:center}
+#geo-perpendicular-parallel [hidden]{display:none!important}
+@media(max-width:730px){.gd-shell{padding:10px 8px 25px}#geo-perpendicular-parallel .gd-workspace{grid-template-columns:1fr;padding:12px;gap:12px}#geo-perpendicular-parallel .gd-intro{padding:17px 14px 13px}#geo-perpendicular-parallel .gd-header{padding:12px 14px}#geo-perpendicular-parallel .gd-tabs{padding:0 12px;gap:10px}#geo-perpendicular-parallel .gd-tabs button{font-size:14px;gap:4px}#geo-perpendicular-parallel .gd-footer{padding:0 14px 14px}#geo-perpendicular-parallel .gd-diagram{height:300px}}
+@media(max-width:390px){#geo-perpendicular-parallel .gd-tabs{gap:8px}#geo-perpendicular-parallel .gd-tabs button{font-size:12px}#geo-perpendicular-parallel .gd-tabs .gd-icon{display:none}#geo-perpendicular-parallel .gd-diagram{height:270px}#geo-perpendicular-parallel .gd-boardcontrols{gap:8px}}
+@media(pointer:coarse){#geo-perpendicular-parallel button{min-height:44px}#geo-perpendicular-parallel .gd-stepnav button{width:44px;height:44px}#geo-perpendicular-parallel .gd-rangebox input{min-height:28px}}
+
+
+#geo-perpendicular-parallel .gd-diagram{height:clamp(300px,42vw,420px)}
+#geo-perpendicular-parallel .gd-casebar{display:flex;gap:7px;padding:10px 12px;border-bottom:1px solid var(--g-border);align-items:center;flex-wrap:wrap}
+#geo-perpendicular-parallel .gd-casebar button{flex:1 1 130px;font-size:13px;min-height:38px;padding:7px 8px;border:1px solid var(--g-border);background:var(--g-paper);border-radius:7px;font-weight:600}
+#geo-perpendicular-parallel .gd-casebar button[aria-pressed=true]{background:var(--g-action);border-color:var(--g-action);color:white}
+#geo-perpendicular-parallel .gd-casestatus{font-size:13px;color:var(--g-muted)}
+#geo-perpendicular-parallel .gd-boardcontrols{align-items:flex-end}
+#geo-perpendicular-parallel .gd-rangebox{min-width:140px}
+#geo-perpendicular-parallel .gd-rangebox output{font-size:17px;font-weight:650;color:var(--g-brand);font-variant-numeric:tabular-nums}
+#geo-perpendicular-parallel .gd-proof-prereq{font-size:12px;line-height:1.45;color:var(--g-muted);margin:12px 0 0}
+#geo-perpendicular-parallel .gd-angle-summary{text-align:center;padding:13px 8px 10px;border-bottom:1px solid var(--g-border);margin:0 0 12px}
+#geo-perpendicular-parallel .gd-angle-summary strong{display:block;font-size:35px;font-variant-numeric:tabular-nums;line-height:1.25}
+#geo-perpendicular-parallel .gd-relationship{font-size:17px;font-weight:650;margin:7px 0 0}
+#geo-perpendicular-parallel .gd-angle-caption{font-size:13px;color:var(--g-muted)}
+#geo-perpendicular-parallel .gd-legend{display:flex;flex-wrap:wrap;gap:12px;font-size:13px;color:var(--g-muted);margin:12px 0}
+#geo-perpendicular-parallel .gd-legend span{display:flex;align-items:center;gap:6px}
+#geo-perpendicular-parallel .gd-linekey{width:18px;border-top:3px solid var(--g-teal)}
+#geo-perpendicular-parallel .gd-linekey.candidate{border-color:var(--g-amber);border-top-style:dashed}
+#geo-perpendicular-parallel .gd-explore-actions{display:flex;gap:8px;flex-direction:column}
+#geo-perpendicular-parallel .gd-stepnav{display:grid;grid-template-columns:repeat(var(--step-count,3),minmax(0,1fr));gap:5px}
+#geo-perpendicular-parallel .gd-stepnav button{width:100%;height:35px;border-radius:8px;min-width:0}
+#geo-perpendicular-parallel .gd-proof-formula{font-size:17px}
+#geo-perpendicular-parallel .gd-stepdetail{min-height:50px}
+#geo-perpendicular-parallel .gd-proofbottom{margin-top:12px}
+#geo-perpendicular-parallel .gd-mode-note{font-size:12px;color:var(--g-muted);margin:8px 0 0}
+#geo-perpendicular-parallel .gd-quiz-result{font-size:24px;font-weight:650;color:var(--g-brand);text-align:center;margin:13px 0}
+#geo-perpendicular-parallel .gd-option{padding:10px 11px}
+#geo-perpendicular-parallel .gd-quizactions{display:flex;flex-direction:column;gap:8px}
+#geo-perpendicular-parallel #gd-feedback{min-height:45px}
+#geo-perpendicular-parallel .gd-diagram:focus-visible{outline:3px solid var(--g-teal);outline-offset:-4px}
+#geo-perpendicular-parallel .gd-casebar button:focus-visible{outline:3px solid var(--g-teal);outline-offset:2px}
+@media(max-width:730px){#geo-perpendicular-parallel .gd-diagram{height:328px}}
+@media(max-width:430px){#geo-perpendicular-parallel .gd-diagram{height:280px}#geo-perpendicular-parallel .gd-stepnav[data-many=true]{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(pointer:coarse){#geo-perpendicular-parallel .gd-casebar button,#geo-perpendicular-parallel .gd-stepnav button{min-height:44px;height:auto}}
+
+#geo-perpendicular-parallel .gd-boardcontrols{align-items:stretch}
+#geo-perpendicular-parallel .gd-rangebox{min-width:145px}
+#geo-perpendicular-parallel .gd-rangebox output{font-size:15px;white-space:nowrap}
+#geo-perpendicular-parallel .gd-diagram{touch-action:none}
+#geo-perpendicular-parallel .gd-boardcaption{padding:9px 14px;border-top:1px solid var(--g-border);color:var(--g-muted);font-size:12px}
+#geo-perpendicular-parallel .gd-comparison{display:grid;gap:12px;margin:14px 0}
+#geo-perpendicular-parallel .gd-barlabel{display:flex;align-items:baseline;justify-content:space-between;gap:8px;font-size:14px}
+#geo-perpendicular-parallel .gd-barlabel strong{font-size:20px;font-variant-numeric:tabular-nums;white-space:nowrap}
+#geo-perpendicular-parallel .gd-bartrack{height:9px;background:var(--g-border);border-radius:8px;overflow:hidden;margin-top:4px}
+#geo-perpendicular-parallel .gd-bar{height:100%;border-radius:8px;background:var(--g-teal)}
+#geo-perpendicular-parallel #gd-bar-oblique{background:var(--g-amber)}
+#geo-perpendicular-parallel .gd-distance-relation{text-align:center;color:var(--g-brand);background:var(--g-tint);padding:12px;border-radius:8px;margin:12px 0}
+#geo-perpendicular-parallel .gd-distance-relation strong{display:block;font-size:24px;font-weight:650}
+#geo-perpendicular-parallel .gd-distance-relation small{color:var(--g-muted);font-variant-numeric:tabular-nums}
+#geo-perpendicular-parallel details{color:var(--g-muted);font-size:14px;margin:12px 0 16px}
+#geo-perpendicular-parallel summary{cursor:pointer;font-weight:600;color:var(--g-brand)}
+#geo-perpendicular-parallel .gd-extraformula{padding:9px 0 2px;text-align:center;font-weight:650;font-variant-numeric:tabular-nums;color:var(--g-brand)}
+#geo-perpendicular-parallel .gd-stepnav{grid-template-columns:repeat(4,minmax(0,1fr))}
+#geo-perpendicular-parallel .gd-proof-formula{font-size:19px}
+#geo-perpendicular-parallel .gd-stepsmall{font-size:13px;color:var(--g-muted)}
+#geo-perpendicular-parallel .gd-boardcontrols .gd-reset{align-self:end}
+#geo-perpendicular-parallel .gd-quiz-lengths{display:flex;justify-content:space-around;gap:8px;background:var(--g-tint);padding:12px 4px;border-radius:8px;text-align:center;color:var(--g-brand);font-weight:600;margin:12px 0}
+#geo-perpendicular-parallel .gd-quiz-lengths strong{display:block;font-size:22px;font-variant-numeric:tabular-nums}
+#geo-perpendicular-parallel [data-handle]{touch-action:none}
+@media(max-width:730px){#geo-perpendicular-parallel .gd-boardcontrols{gap:10px}#geo-perpendicular-parallel .gd-rangebox{min-width:120px}}
+
+#geo-perpendicular-parallel .gd-kinds{padding:10px 12px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;border-bottom:1px solid var(--g-border)}
+#geo-perpendicular-parallel .gd-kinds button{padding:8px 5px;border:1px solid var(--g-border);border-radius:7px;background:var(--g-paper);font-size:12px;font-weight:650;line-height:1.35;min-height:42px;overflow-wrap:anywhere}
+#geo-perpendicular-parallel .gd-kinds button[aria-pressed=true]{color:white;background:var(--g-action);border-color:var(--g-action)}
+#geo-perpendicular-parallel .gd-boardcontrols{align-items:end}
+#geo-perpendicular-parallel .gd-rangebox{min-width:115px}
+#geo-perpendicular-parallel .gd-diagram{touch-action:pan-y}
+#geo-perpendicular-parallel [data-handle]{touch-action:none}
+#geo-perpendicular-parallel .gd-angle-pair{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:14px 0}
+#geo-perpendicular-parallel .gd-angle-card{min-width:0;padding:10px;border:1px solid var(--g-border);border-radius:8px;text-align:center}
+#geo-perpendicular-parallel .gd-angle-card span{font-size:14px;color:var(--g-muted)}
+#geo-perpendicular-parallel .gd-angle-card strong{font-size:29px;display:block;font-variant-numeric:tabular-nums}
+#geo-perpendicular-parallel .gd-condition{padding:12px 8px;border-radius:8px;border:1px solid var(--g-border);text-align:center;margin:12px 0;color:var(--g-brand);background:var(--g-tint)}
+#geo-perpendicular-parallel .gd-condition strong{display:block;font-size:21px}
+#geo-perpendicular-parallel .gd-condition small{display:block;color:var(--g-muted);font-size:13px;margin-top:4px}
+#geo-perpendicular-parallel .gd-condition[data-met=false]{background:var(--g-paper);color:var(--g-amber)}
+#geo-perpendicular-parallel .gd-criterion{font-size:15px}
+#geo-perpendicular-parallel .gd-actions{display:flex;gap:8px;flex-direction:column}
+#geo-perpendicular-parallel .gd-stepnav{grid-template-columns:repeat(var(--step-count,4),minmax(0,1fr))}
+#geo-perpendicular-parallel .gd-stepnav button{min-height:36px}
+#geo-perpendicular-parallel .gd-proof-prereq{margin-top:12px}
+#geo-perpendicular-parallel .gd-boardcaption{min-height:36px}
+#geo-perpendicular-parallel .gd-quiz-lengths strong{font-size:24px}
+#geo-perpendicular-parallel .gd-diagram{height:clamp(320px,42vw,420px)}
+@media(max-width:730px){#geo-perpendicular-parallel .gd-diagram{height:324px}#geo-perpendicular-parallel .gd-kinds{padding:8px;gap:4px}}
+@media(max-width:430px){#geo-perpendicular-parallel .gd-diagram{height:302px}#geo-perpendicular-parallel .gd-kinds button{font-size:11px;padding:6px 3px}#geo-perpendicular-parallel .gd-stepnav[data-many=true]{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(pointer:coarse){#geo-perpendicular-parallel button{min-height:44px}}
+
+#geo-perpendicular-parallel .gd-diagram{touch-action:pan-y}
+#geo-perpendicular-parallel .gd-invariant{display:flex;align-items:center;gap:8px;padding:8px 14px;font-size:13px;background:var(--g-tint);color:var(--g-brand);border-bottom:1px solid var(--g-border)}
+#geo-perpendicular-parallel .gd-invariant b{font-size:15px}
+#geo-perpendicular-parallel .gd-allangles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;margin:10px 0 14px}
+#geo-perpendicular-parallel .gd-allangles div{padding:6px 3px;border:1px solid var(--g-border);border-radius:6px;font-size:12px;text-align:center;white-space:nowrap}
+#geo-perpendicular-parallel .gd-allangles strong{font-size:15px;display:block}
+#geo-perpendicular-parallel .gd-allangles div[data-family="a"]{color:var(--g-teal)}
+#geo-perpendicular-parallel .gd-allangles div[data-family="b"]{color:var(--g-amber)}
+#geo-perpendicular-parallel .gd-check{margin:13px 0 4px}
+#geo-perpendicular-parallel .gd-proof-prereq{line-height:1.45}
+#geo-perpendicular-parallel .gd-angle-card strong{line-height:1.3}
+#geo-perpendicular-parallel .gd-quiz-given{text-align:center;background:var(--g-tint);padding:9px;border-radius:8px;color:var(--g-brand);margin:12px 0;font-size:19px;font-weight:650}
+#geo-perpendicular-parallel .gd-boardcontrols .gd-rangebox{min-width:110px}
+#geo-perpendicular-parallel .gd-stepnav{grid-template-columns:repeat(var(--step-count,4),minmax(0,1fr))}
+
+#geo-perpendicular-parallel .gd-diagram{height:clamp(340px,42vw,420px);touch-action:pan-y}
+#geo-perpendicular-parallel .gd-kinds{grid-template-columns:repeat(2,minmax(0,1fr))}
+#geo-perpendicular-parallel .gd-hypotheses{display:grid;gap:9px;margin:14px 0}
+#geo-perpendicular-parallel .gd-hypothesis{display:flex;align-items:center;gap:10px;padding:10px 11px;border:1px solid var(--g-border);border-radius:8px}
+#geo-perpendicular-parallel .gd-hypothesis>div{flex:1;min-width:0}
+#geo-perpendicular-parallel .gd-hypothesis b{font-size:19px;display:block;color:var(--g-brand)}
+#geo-perpendicular-parallel .gd-hypothesis small{display:block;color:var(--g-muted);font-size:12px}
+#geo-perpendicular-parallel .gd-hypothesis[data-met=true]{background:var(--g-tint);border-color:var(--g-teal)}
+#geo-perpendicular-parallel .gd-hypothesis[data-met=false] b{color:var(--g-amber)}
+#geo-perpendicular-parallel .gd-hypothesis button{font-size:12px;padding:6px 8px;line-height:1.25;min-height:37px;max-width:116px}
+#geo-perpendicular-parallel .gd-condition strong{font-size:22px}
+#geo-perpendicular-parallel .gd-legend{gap:12px}
+#geo-perpendicular-parallel .gd-linekey.a{border-color:var(--g-teal)}
+#geo-perpendicular-parallel .gd-linekey.b{border-color:var(--g-amber)}
+#geo-perpendicular-parallel .gd-linekey.c{border-color:var(--g-text)}
+#geo-perpendicular-parallel .gd-boardcontrols{gap:10px;align-items:end}
+#geo-perpendicular-parallel .gd-rangebox{min-width:calc(45% - 15px)}
+#geo-perpendicular-parallel .gd-reset{margin-left:auto}
+#geo-perpendicular-parallel .gd-quiz-relations{display:grid;grid-template-columns:1fr 1fr;gap:8px;text-align:center;margin:14px 0;color:var(--g-brand)}
+#geo-perpendicular-parallel .gd-quiz-relations>div{padding:10px;border:1px solid var(--g-border);border-radius:7px}
+#geo-perpendicular-parallel .gd-quiz-relations strong{display:block;font-size:19px}
+#geo-perpendicular-parallel .gd-proof-formula{font-size:19px}
+#geo-perpendicular-parallel .gd-stepnav{grid-template-columns:repeat(var(--step-count,3),minmax(0,1fr))}
+#geo-perpendicular-parallel .gd-proof-prereq{margin-top:12px}
+@media(max-width:730px){#geo-perpendicular-parallel .gd-diagram{height:320px}}
+@media(max-width:430px){#geo-perpendicular-parallel .gd-diagram{height:300px}#geo-perpendicular-parallel .gd-rangebox{min-width:calc(50% - 12px)}}
+#geo-perpendicular-parallel .gd-presets{grid-template-columns:repeat(3,minmax(0,1fr))}
+#geo-perpendicular-parallel .gd-presets button{min-height:44px}
+</style>
+</head><body><main class="gd-shell">
+<a class="gd-back" href="../">← Додаткові матеріали</a>
+<div id="geo-perpendicular-parallel"><div class="gd-page">
+<header class="gd-header"><div class="gd-brand"><span class="gd-logo" aria-hidden="true">⌖</span>GeoDraw</div><span class="gd-breadcrumb">Планіметрія / 7 клас</span></header>
+<section class="gd-intro">
+<div class="gd-kicker">Паралельні прямі</div>
+<h1>Теорема про паралельність двох прямих, перпендикулярних до третьої на площині</h1>
+<p class="gd-theorem">Якщо дві різні прямі на площині перпендикулярні до третьої, то вони паралельні між собою.</p>
+<p class="gd-subtitle">Нехай a, b і c — три різні прямі однієї площини. Із умов a ⟂ c і b ⟂ c випливає a ∥ b.</p>
+</section>
+<nav class="gd-tabs" aria-label="Режим роботи"><button type="button" data-mode="explore" aria-pressed="true"><span class="gd-icon" aria-hidden="true">✥</span> Дослідження</button><button type="button" data-mode="proof" aria-pressed="false"><span class="gd-icon" aria-hidden="true">≡</span> Доведення</button><button type="button" data-mode="quiz" aria-pressed="false"><span class="gd-icon" aria-hidden="true">✓</span> Практика</button></nav>
+<div class="gd-workspace">
+<section class="gd-board">
+<div class="gd-boardtop"><span>Геометрична побудова</span><span class="gd-draghint" id="gd-draghint"><span aria-hidden="true">✥</span> Перетягни кільця на a і b</span></div>
+<div class="gd-kinds gd-presets" id="gd-sidecontrol" role="group" aria-label="Варіанти побудови"><button type="button" data-preset="cross" aria-pressed="true">Похилі, що перетинаються</button><button type="button" data-preset="oblique" aria-pressed="false">Паралельні похилі</button><button type="button" data-preset="right" aria-pressed="false">Два перпендикуляри</button></div>
+<div class="gd-kinds" id="gd-methodcontrol" role="group" aria-label="Спосіб доведення" hidden><button type="button" data-method="angles" aria-pressed="true">Через відповідні кути</button><button type="button" data-method="unique" aria-pressed="false">Через єдиність перпендикуляра</button></div>
+<svg class="gd-diagram" role="img" aria-label="Три прямі a, b та c" xmlns="http://www.w3.org/2000/svg"></svg>
+<div class="gd-boardcontrols" id="gd-controls">
+<div class="gd-rangebox" id="gd-abox"><label for="gd-a">Кут ∠1 між c і a <output id="gd-aout" for="gd-a">122°</output></label><input type="range" id="gd-a" min="45" max="135" step="1" value="122"/></div>
+<div class="gd-rangebox" id="gd-bbox"><label for="gd-b">Кут ∠2 між c і b <output id="gd-bout" for="gd-b">60°</output></label><input type="range" id="gd-b" min="45" max="135" step="1" value="60"/></div>
+<div class="gd-rangebox" id="gd-gapbox"><label for="gd-gap">Рознесення точок A і B <output id="gd-gapout" for="gd-gap">1,0×</output></label><input type="range" id="gd-gap" min="0.8" max="1.25" step="0.05" value="1"/></div>
+<div class="gd-rangebox" id="gd-rotationbox"><label for="gd-rotation">Поворот креслення <output id="gd-rotationout" for="gd-rotation">0°</output></label><input type="range" id="gd-rotation" min="-35" max="35" step="1" value="0"/></div>
+<button type="button" class="gd-reset" id="gd-reset" aria-label="Відновити початкову побудову"><span aria-hidden="true">↺</span> Скинути</button>
+</div>
+<div class="gd-boardcaption" id="gd-boardcaption">Обертай прямі a і b, змінюй їх розташування та перевіряй умови теореми.</div>
+</section>
+<section class="gd-side">
+<div data-panel="explore">
+<h2>Перевір дві умови</h2>
+<p>Установи обидва відповідні кути рівними 90°. Спостерігай, що відбувається з прямими a і b.</p>
+<div class="gd-hypotheses">
+<div class="gd-hypothesis" id="gd-hyp-a" data-met="false"><div><small>Перша умова</small><b>a ⟂ c</b><small id="gd-state-a">Не виконано</small></div><button type="button" class="gd-secondary" id="gd-align-a">Зробити a ⟂ c</button></div>
+<div class="gd-hypothesis" id="gd-hyp-b" data-met="false"><div><small>Друга умова</small><b>b ⟂ c</b><small id="gd-state-b">Не виконано</small></div><button type="button" class="gd-secondary" id="gd-align-b">Зробити b ⟂ c</button></div>
+</div>
+<div class="gd-condition" id="gd-conclusion" data-met="false"><small>Висновок</small><strong id="gd-result">a і b перетинаються</strong><small id="gd-reason">Умови теореми не виконано</small></div>
+<div class="gd-legend"><span><i class="gd-linekey a"></i> a</span><span><i class="gd-linekey b"></i> b</span><span><i class="gd-linekey c"></i> c — задана пряма</span></div>
+<p id="gd-note"></p>
+<label class="gd-check"><input type="checkbox" id="gd-showtransversal" checked> Показати градусні міри кутів</label>
+<div class="gd-actions"><button type="button" class="gd-secondary gd-wide" id="gd-align-all">Виконати обидві умови</button><button type="button" class="gd-primary gd-wide" data-goto="proof">Перейти до доведення <span aria-hidden="true">→</span></button></div>
+</div>
+<div data-panel="proof" hidden>
+<div class="gd-stepnav" aria-label="Кроки доведення" id="gd-stepnav"></div>
+<div aria-live="polite"><div class="gd-kicker" id="gd-step-label"></div><h2 id="gd-proof-title"></h2><p id="gd-proof-text"></p><div class="gd-proof-formula" id="gd-proof-formula"></div><div class="gd-stepdetail" id="gd-proof-detail"></div></div>
+<div class="gd-proofbottom"><button type="button" class="gd-secondary" id="gd-prev"><span aria-hidden="true">‹</span> Назад</button><button type="button" class="gd-primary" id="gd-next">Далі <span aria-hidden="true">›</span></button></div>
+<p class="gd-proof-prereq" id="gd-prereq"></p>
+</div>
+<div data-panel="quiz" hidden>
+<h2>Перевір себе</h2><p id="gd-question"></p>
+<div class="gd-quiz-given" id="gd-quiz-given" hidden></div>
+<div class="gd-quiz-relations" id="gd-quiz-relations" hidden><div>a ⟂ c<strong id="gd-quiz-a"></strong></div><div>b ⟂ c<strong id="gd-quiz-b"></strong></div></div>
+<div class="gd-options" id="gd-options"></div>
+<div id="gd-quizconstruction" hidden><p class="gd-mode-note">Обертай a і b повзунками або перетягуванням кілець.</p><button type="button" class="gd-primary gd-wide" id="gd-checkconstruction">Перевірити побудову</button></div>
+<div id="gd-feedback" aria-live="polite"></div>
+<div class="gd-quizactions"><button type="button" class="gd-secondary gd-wide" id="gd-newquiz">Інше завдання <span aria-hidden="true">→</span></button></div>
+<div class="gd-quizcount" id="gd-score">Правильних спроб: 0 із 0</div>
+</div>
+</section>
+</div>
+<footer class="gd-footer"><span>a, b, c — три різні прямі однієї площини.</span><span>Тема: паралельність прямих</span></footer>
+</div></div></main>
+<script>
+(function(){
+'use strict';
+const root=document.getElementById('geo-perpendicular-parallel');if(!root)return;
+const q=s=>root.querySelector(s),qa=s=>Array.from(root.querySelectorAll(s));
+const svg=q('.gd-diagram'),aInput=q('#gd-a'),bInput=q('#gd-b'),gapInput=q('#gd-gap'),rotInput=q('#gd-rotation'),showTrans=q('#gd-showtransversal');
+const C={ink:'var(--g-text)',muted:'var(--g-muted)',teal:'var(--g-teal)',amber:'var(--g-amber)',brand:'var(--g-brand)',paper:'var(--g-paper)'};
+const proof={
+ angles:[
+ {title:'Дано та довести',text:'Нехай a і b — різні прямі однієї площини, перпендикулярні до прямої c. Позначимо A і B — точки їх перетину з c. Оскільки через одну точку прямої проходить лише один перпендикуляр до неї, A і B різні.',formula:'a ⟂ c; b ⟂ c<br>Довести: a ∥ b',detail:'Пряма c є спільною січною для a і b.'},
+ {title:'Відповідні кути',text:'Позначимо ∠1 при A та ∠2 при B — відповідні кути, утворені прямими a і b та січною c. За означенням перпендикулярних прямих обидва ці кути прямі.',formula:'∠1 = 90°<br>∠2 = 90°',detail:'На кресленні прямі кути позначено квадратиками.'},
+ {title:'Рівність кутів',text:'Обидва відповідні кути мають однакову градусну міру, отже вони рівні.',formula:'∠1 = ∠2 = 90°',detail:'Для застосування ознаки паралельності достатньо рівності однієї пари відповідних кутів.'},
+ {title:'Ознака паралельності',text:'Якщо при перетині двох прямих січною відповідні кути рівні, то ці прямі паралельні. Застосовуємо цю ознаку до a і b та січної c.',formula:'∠1 = ∠2<br>⇒ a ∥ b',detail:'Теорему доведено. На площині два різні перпендикуляри до однієї прямої не перетинаються.'}
+ ],
+ unique:[
+ {title:'Дано та довести',text:'Нехай a і b — дві різні прямі однієї площини, перпендикулярні до c. Потрібно довести, що a ∥ b.',formula:'a ⟂ c; b ⟂ c<br>Довести: a ∥ b',detail:'Використаємо доведення від супротивного.'},
+ {title:'Припустимо перетин',text:'Припустимо, що a і b перетинаються в точці X. Тоді через X проходять два різні перпендикуляри до однієї прямої c — a і b.',formula:'X ∈ a; X ∈ b<br>a ⟂ c; b ⟂ c',detail:'Штрихова пряма b′ — ілюстрація спроби провести другу пряму через X. Насправді вона не може бути перпендикулярною до c.'},
+ {title:'Єдиність перпендикуляра',text:'Через будь-яку задану точку площини можна провести тільки одну пряму, перпендикулярну до даної прямої. Отже, a і b мали б збігатися. Це суперечить умові, що вони різні.',formula:'a і b не перетинаються<br>⇒ a ∥ b',detail:'Різні прямі однієї площини, що не перетинаються, є паралельними. Теорему доведено.'}
+ ]
+};
+const p=(x,y)=>({x,y}),add=(a,b)=>p(a.x+b.x,a.y+b.y),sub=(a,b)=>p(a.x-b.x,a.y-b.y),mul=(a,t)=>p(a.x*t,a.y*t),cross=(a,b)=>a.x*b.y-a.y*b.x,dist=a=>Math.hypot(a.x,a.y);
+const rad=d=>d*Math.PI/180,clamp=(x,a,b)=>Math.max(a,Math.min(b,x)),f=x=>Number(x.toFixed(3));
+const O=p(0,0),U=p(1,0),V=p(0,1),initial={a:32,b:-30,gap:1,rot:0};
+const direction=d=>p(Math.cos(rad(d)),Math.sin(rad(d)));
+const num=v=>String(Number(v.toFixed(2))).replace('.',',');
+const deg=v=>(v<0?'−'+Math.abs(v):v>0?'+'+v:'0')+'°';
+function origins(s){return {A:p(-1.32*s.gap,0),B:p(1.32*s.gap,0),O}}
+function relations(s){return {ac:s.a===0,bc:s.b===0,ab:s.a===s.b,both:s.a===0&&s.b===0}}
+function intersection(s){const {A,B}=origins(s),u=direction(90+s.a),v=direction(90+s.b),den=cross(u,v);if(s.a===s.b||Math.abs(den)<1e-10)return null;return add(A,mul(u,cross(sub(B,A),v)/den))}
+const int=(a,b)=>a+Math.floor(Math.random()*(b-a+1)),pick=a=>a[int(0,a.length-1)];
+function shuffled(items){const a=items.slice();for(let i=a.length-1;i>0;i--){const j=int(0,i);[a[i],a[j]]=[a[j],a[i]]}return a}
+let mode='explore',method='angles',scene={...initial},proofScene={...initial,a:0,b:0,rot:0},step=0;
+let quiz,quizIndex=0,attempts=0,correct=0,answered=false,selected='',feedback='';
+function makeQuiz(i){
+ const type=i%6,s={a:0,b:0,gap:int(17,22)/20,rot:int(-20,20)},base={type:'choice',scene:s,given:'',showRelations:false};
+ if(type===0)return {...base,given:'a ⟂ c; b ⟂ c',prompt:'Який висновок випливає з двох умов теореми?',choices:shuffled([['parallel','a ∥ b'],['perpendicular','a ⟂ b'],['intersect','a і b перетинаються']]),answer:'parallel',explain:'Дві різні прямі площини, перпендикулярні до третьої, паралельні між собою.'};
+ if(type===1){s.b=pick([-35,-20,20,35]);return {...base,given:'a ⟂ c',prompt:'Якої умови ще бракує, щоб застосувати саме цю теорему?',choices:shuffled([['bc','b ⟂ c'],['par','b ∥ c'],['cross','b перетинає c під будь-яким кутом']]),answer:'bc',explain:'Потрібно, щоб і друга пряма b була перпендикулярна до тієї самої прямої c.'}}
+ if(type===2)return {...base,given:'∠1 = 90°; ∠2 = 90°',marks:true,prompt:'Яку ознаку паралельності можна безпосередньо застосувати до позначених кутів?',choices:shuffled([['corr','Рівність відповідних кутів'],['alternate','Рівність внутрішніх різносторонніх кутів'],['supp','Сума внутрішніх односторонніх кутів']]),answer:'corr',explain:'Позначені ∠1 і ∠2 займають однакове положення при перетині a і b січною c, тобто є відповідними.'};
+ if(type===3){s.b=pick([-40,-30,30,40]);return {...base,given:'a ⟂ c; b не перпендикулярна до c',prompt:'Чи можуть a і b бути паралельними?',choices:[['yes','Так'],['no','Ні']],answer:'no',explain:'Якби a ∥ b, то відповідні кути при січній c були б рівні. Тоді b також утворювала б із c прямий кут.'}}
+ if(type===4){s.a=s.b=pick([-35,-25,25,35]);return {...base,given:'a ∥ b; ∠1 = ∠2 = '+(90+s.a)+'°',marks:true,prompt:'Чи виконуються обидві умови цієї теореми відносно c?',choices:[['yes','Так'],['no','Ні']],answer:'no',explain:'Прямі a і b паралельні, але обидва кути відрізняються від 90°. Жодна з них не перпендикулярна до c.'}}
+ s.a=pick([-35,-20,20,35]);s.b=pick([-40,-25,25,40]);
+ return {...base,type:'construct',showRelations:true,prompt:'Побудуй два перпендикуляри до c: зроби обидва відповідні кути рівними 90°.',explain:'a ⟂ c і b ⟂ c, отже a ∥ b.'};
+}
+quiz=makeQuiz(0);
+function active(){return mode==='quiz'?quiz.scene:mode==='proof'?proofScene:scene}
+let W=360,H=320,cx=180,cy=160,scale=50,ang=0,center=p(0,0),drag=null,visibleX=false;
+function layout(s){
+ const r=svg.getBoundingClientRect();W=r.width||360;H=r.height||320;cx=W/2;cy=H/2;ang=rad(s.rot);center=O;
+ scale=Math.max(12,Math.min((W-50)/5.7,(H-50)/5));
+ svg.setAttribute('viewBox','0 0 '+W+' '+H);
+}
+function screen(v){const z=sub(v,center);return p(cx+scale*(z.x*Math.cos(ang)-z.y*Math.sin(ang)),cy-scale*(z.x*Math.sin(ang)+z.y*Math.cos(ang)))}
+function world(x,y){const X=(x-cx)/scale,Y=(cy-y)/scale;return add(center,p(X*Math.cos(ang)+Y*Math.sin(ang),-X*Math.sin(ang)+Y*Math.cos(ang)))}
+function lineScreen(a,b,color,width=2,extra=''){return '<line x1="'+f(a.x)+'" y1="'+f(a.y)+'" x2="'+f(b.x)+'" y2="'+f(b.y)+'" stroke="'+color+'" stroke-width="'+width+'" stroke-linecap="round" '+extra+'/>'}
+function seg(a,b,color,width=2,extra=''){return lineScreen(screen(a),screen(b),color,width,extra)}
+function clip(origin,dir){
+ const o=screen(origin),v=sub(screen(add(origin,dir)),o);let lo=-Infinity,hi=Infinity;
+ for(const [x,d,min,max] of [[o.x,v.x,16,W-16],[o.y,v.y,18,H-18]]){
+  if(Math.abs(d)<1e-8){if(x<min||x>max)return null;continue}
+  const a=(min-x)/d,b=(max-x)/d;lo=Math.max(lo,Math.min(a,b));hi=Math.min(hi,Math.max(a,b));
+ }return lo<=hi&&Number.isFinite(lo)&&Number.isFinite(hi)?[lo,hi]:null;
+}
+function infinite(origin,dir,color,width=2,extra=''){const t=clip(origin,dir);return t?seg(add(origin,mul(dir,t[0])),add(origin,mul(dir,t[1])),color,width,extra):''}
+function labelXY(x,y,t,color=C.ink,size=14){return '<text x="'+f(clamp(x,11,W-11))+'" y="'+f(clamp(y,12,H-7))+'" text-anchor="middle" fill="'+color+'" font-size="'+size+'" font-weight="650" stroke="'+C.paper+'" stroke-width="4" paint-order="stroke" stroke-linejoin="round">'+t+'</text>'}
+function lab(v,t,color=C.ink,dx=0,dy=0,size=14){const a=screen(v);return labelXY(a.x+dx,a.y+dy,t,color,size)}
+function pt(v,t,color=C.ink,dx=0,dy=-10){const a=screen(v);return '<circle cx="'+f(a.x)+'" cy="'+f(a.y)+'" r="3.3" fill="'+color+'"/>'+lab(v,t,color,dx,dy,13)}
+function lineLabel(o,u,t,color,side,dy){const bounds=clip(o,u);if(!bounds)return '';const e=side>0?bounds[1]:bounds[0],z=add(o,mul(u,e-side*.31));return lab(z,t,color,t==='d'?12:0,dy,15)}
+function lineWithLabel(o,u,t,color,side,dy,extra=''){return infinite(o,u,color,2.6,extra)+lineLabel(o,u,t,color,side,dy)}
+function handle(o,u,name,color){
+ const b=clip(o,u);if(!b)return '';let t=b[1]>.82?Math.min(1.38,b[1]-.28):Math.max(-1.38,b[0]+.28);
+ const z=screen(add(o,mul(u,t)));return '<circle cx="'+f(z.x)+'" cy="'+f(z.y)+'" r="6.2" fill="'+C.paper+'" stroke="'+color+'" stroke-width="2.7"/><circle data-handle="'+name+'" cx="'+f(z.x)+'" cy="'+f(z.y)+'" r="21" fill="transparent" style="cursor:grab;touch-action:none"/>';
+}
+function angleArc(o,d,color,label){
+ const theta=90+d,r=clamp(scale*.39,13,24),N=Math.max(8,Math.ceil(theta/6)),pos=(a,rp)=>screen(add(o,mul(direction(a),rp/scale)));
+ if(d===0){
+  const z=Math.min(.3,15/scale);
+  let h=seg(add(o,p(z,0)),add(o,p(z,z)),color,1.9)+seg(add(o,p(z,z)),add(o,p(0,z)),color,1.9);
+  if(label){const m=pos(45,r+19);h+=labelXY(m.x,m.y+4,label,color,12)}return h;
+ }
+ if(!label)return '';
+ const points=[];for(let i=0;i<=N;i++)points.push(pos(theta*i/N,r));
+ const m=pos(theta/2,r+19),oScreen=screen(o),coords=points.map(v=>f(v.x)+','+f(v.y)).join(' ');
+ return '<polygon points="'+f(oScreen.x)+','+f(oScreen.y)+' '+coords+'" fill="'+color+'" fill-opacity=".13"/><polyline points="'+coords+'" stroke="'+color+'" stroke-width="2" fill="none" stroke-linecap="round"/>'+labelXY(m.x,m.y+4,label,color,12);
+}
+function parallelMark(o,u,color){
+ const z=screen(add(o,mul(u,-1.05))),v=sub(screen(add(o,u)),screen(o)),n=dist(v),dx=v.x/n,dy=v.y/n;
+ return lineScreen(p(z.x-7*dx+6*dy,z.y-7*dy-6*dx),z,color,2)+lineScreen(z,p(z.x-7*dx-6*dy,z.y-7*dy+6*dx),color,2);
+}
+function drawHypothetical(){
+ const s={...proofScene,rot:0}, {A,B}=origins(s), X=add(A,p(0,1.47)),u=V,v=sub(X,B);
+ layout(s);
+ let html='<title>Схема припущення: дві різні прямі через X</title>';
+ html+=lineWithLabel(O,U,'c',C.ink,-1,16)+lineWithLabel(A,u,'a',C.teal,1,4)+lineWithLabel(B,v,'b′',C.amber,-1,14,'stroke-dasharray="8 6"');
+ html+=pt(A,'A',C.teal,-11,16)+pt(B,'B',C.amber,12,16)+pt(X,'X',C.ink,-13,-12)+angleArc(A,0,C.teal,'90°');
+ svg.innerHTML=html;svg.setAttribute('aria-label','Схема припущення: через X проходить перпендикуляр a та штрихова пробна b′, яка не є перпендикуляром до c.');
+ q('#gd-boardcaption').textContent='Штрихова b′ перетинає a в X, але не є другим перпендикуляром до c.';
+}
+function draw(){
+ const s=active(),r=relations(s),explore=mode==='explore',inProof=mode==='proof',construct=mode==='quiz'&&quiz.type==='construct'&&!answered;
+ aInput.value=90+s.a;bInput.value=90+s.b;gapInput.value=s.gap;rotInput.value=s.rot;
+ q('#gd-aout').textContent=(90+s.a)+'°';q('#gd-bout').textContent=(90+s.b)+'°';q('#gd-gapout').textContent=num(s.gap)+'×';q('#gd-rotationout').textContent=s.rot+'°';
+ qa('[data-preset]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.preset===(r.both?'right':r.ab?'oblique':'cross'))));
+ if(inProof&&method==='unique'&&step===1){drawHypothetical();return}
+ const {A,B}=origins(s),u=direction(90+s.a),v=direction(90+s.b);layout(s);
+ let html='<title>Прямі a, b і c на площині</title>';
+ html+=lineWithLabel(O,U,'c',C.ink,-1,17)+lineWithLabel(A,u,'a',C.teal,1,12)+lineWithLabel(B,v,'b',C.amber,1,12);
+ visibleX=false;
+ if((explore||construct)&&!r.ab){const X=intersection(s);if(X){const z=screen(X);if(z.x>24&&z.x<W-24&&z.y>24&&z.y<H-24){html+=pt(X,'X',C.ink,10,12);visibleX=true}}}
+ html+=pt(A,'A',C.teal,-12,17)+pt(B,'B',C.amber,-12,17);
+ const useMarks=inProof||explore||construct||quiz.marks;
+ if(useMarks){
+  const show=explore?showTrans.checked:true;
+  const names=inProof&&method==='angles'&&step>=1||mode==='quiz'&&quiz.marks;
+  html+=angleArc(A,s.a,C.teal,show?(names?'1':(90+s.a)+'°'):'')+angleArc(B,s.b,C.amber,show?(names?'2':(90+s.b)+'°'):'');
+ }
+ if(r.ab&&(explore||construct||inProof&&(method==='angles'&&step===3||method==='unique'&&step===2)))html+=parallelMark(A,u,C.teal)+parallelMark(B,v,C.amber);
+ if(explore||construct){html+=handle(A,u,'a',C.teal)+handle(B,v,'b',C.amber)}
+ svg.innerHTML=html;
+ svg.setAttribute('aria-label',inProof?'Доведення: '+proof[method][step].title:('Прямі a, b і c. '+(explore||quiz.showRelations?(r.ac?'a перпендикулярна до c. ':'a не перпендикулярна до c. ')+(r.bc?'b перпендикулярна до c. ':'b не перпендикулярна до c. ')+(r.ab?'a паралельна b.':'a і b перетинаються.'):'') ));
+ if(explore){
+  q('#gd-hyp-a').dataset.met=String(r.ac);q('#gd-hyp-b').dataset.met=String(r.bc);
+  q('#gd-state-a').textContent=(r.ac?'Виконано':'Не виконано')+' · ∠1 = '+(90+s.a)+'°';q('#gd-state-b').textContent=(r.bc?'Виконано':'Не виконано')+' · ∠2 = '+(90+s.b)+'°';
+  q('#gd-conclusion').dataset.met=String(r.both);
+  q('#gd-result').textContent=r.ab?'a ∥ b':'a і b перетинаються';
+  q('#gd-reason').textContent=r.both?'Обидві умови виконано — теорему застосовано':r.ab?'Висновок істинний, але умови щодо c не виконано':'Не всі умови теореми виконано';
+  q('#gd-note').textContent=r.both?'Обидва відповідні кути дорівнюють 90°. Змінюй відстань AB або повертай креслення — паралельність зберігається.':r.ab?'Відповідні кути рівні, але не прямі. Паралельність є, хоча умови цієї теореми не виконано.':'Змінюй кути окремо. Щоб застосувати теорему, потрібно отримати два прямі кути.';
+  q('#gd-boardcaption').textContent=(r.ab?'a і b паралельні. ':visibleX?'a і b перетинаються в X. ':'Точка перетину a і b поза полем креслення. ')+'A і B лежать на спільній січній c.';
+ }else if(inProof){
+  q('#gd-boardcaption').textContent=method==='angles'&&step>=1?'∠1 і ∠2 — відповідні кути при січній c.':'A і B — різні точки перетину з c.';
+ }else if(mode==='quiz'&&quiz.showRelations){
+  q('#gd-quiz-a').textContent=(r.ac?'Так':'Ні')+' · '+(90+s.a)+'°';q('#gd-quiz-b').textContent=(r.bc?'Так':'Ні')+' · '+(90+s.b)+'°';
+ }
+}
+function controls(){
+ const explore=mode==='explore',inProof=mode==='proof',construct=mode==='quiz'&&quiz.type==='construct';
+ q('#gd-sidecontrol').hidden=!explore;q('#gd-methodcontrol').hidden=!inProof;
+ 
+ qa('[data-method]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.method===method)));
+ q('#gd-controls').hidden=!explore&&!construct;q('#gd-gapbox').hidden=!explore;q('#gd-rotationbox').hidden=!explore;
+ q('#gd-abox').hidden=!explore&&!construct;q('#gd-bbox').hidden=!explore&&!construct;q('#gd-reset').hidden=!explore;
+ aInput.disabled=construct&&answered;bInput.disabled=construct&&answered;q('#gd-draghint').hidden=!explore&&!construct;
+ q('#gd-draghint').textContent='✥ Перетягни кільця на a і b';
+ q('#gd-boardcaption').textContent=mode==='quiz'?'a, b і c — три різні прямі.':'';
+}
+function setStep(n){
+ const list=proof[method];if(n<0||n>=list.length)return;step=n;const s=list[n],nav=q('#gd-stepnav');
+ nav.style.setProperty('--step-count',list.length);
+ nav.innerHTML=list.map((v,i)=>'<button type="button" data-step="'+i+'" aria-pressed="'+(i===n)+'" aria-label="Крок '+(i+1)+': '+v.title+'">'+(i+1)+'</button>').join('');
+ q('#gd-step-label').textContent='Крок '+(n+1)+' з '+list.length;q('#gd-proof-title').textContent=s.title;q('#gd-proof-text').textContent=s.text;q('#gd-proof-formula').innerHTML=s.formula;q('#gd-proof-detail').textContent=s.detail;
+ q('#gd-prev').disabled=n===0;q('#gd-next').innerHTML=n===list.length-1?'До практики <span aria-hidden="true">→</span>':'Далі <span aria-hidden="true">›</span>';
+ q('#gd-prereq').textContent=method==='angles'?'Потрібні означення перпендикулярних прямих, теорема про єдиність перпендикуляра та ознака паралельності за відповідними кутами.':'Потрібні теорема про єдиність перпендикуляра через задану точку і означення паралельних прямих.';
+ draw();
+}
+function renderQuiz(){
+ q('#gd-question').textContent=quiz.prompt;q('#gd-quiz-given').hidden=!quiz.given;q('#gd-quiz-given').textContent=quiz.given||'';
+ q('#gd-quiz-relations').hidden=!quiz.showRelations;q('#gd-options').hidden=quiz.type==='construct';q('#gd-quizconstruction').hidden=quiz.type!=='construct';
+ if(quiz.type==='choice'){
+  q('#gd-options').innerHTML=quiz.choices.map(([v,t])=>'<button type="button" class="gd-option" data-answer="'+v+'">'+t+'</button>').join('');
+  if(answered)qa('[data-answer]').forEach(b=>{b.disabled=true;if(b.dataset.answer===quiz.answer)b.dataset.result='correct';else if(b.dataset.answer===selected)b.dataset.result='wrong'});
+ }else q('#gd-checkconstruction').disabled=answered;
+ q('#gd-feedback').textContent=feedback||(quiz.type==='choice'?'Обери відповідь.':'Виконай обидві умови та перевір побудову.');
+ q('#gd-score').textContent='Правильних спроб: '+correct+' із '+attempts;controls();draw();
+}
+function setMode(next){
+ if(!['explore','proof','quiz'].includes(next))return;
+ if(next==='proof'&&mode!=='proof'){proofScene={...initial,a:0,b:0,rot:0};step=0}
+ mode=next;qa('[data-mode]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.mode===mode)));qa('[data-panel]').forEach(p=>p.hidden=p.dataset.panel!==mode);
+ controls();if(mode==='proof')setStep(step);else if(mode==='quiz')renderQuiz();else draw();
+}
+function setPreset(name){if(mode!=='explore')return;const values={cross:[32,-30],oblique:[25,25],right:[0,0]}[name];if(!values)return;[scene.a,scene.b]=values;controls();draw()}
+function setMethod(m){if(mode!=='proof'||!proof[m]||m===method)return;method=m;step=0;controls();setStep(0)}
+function setDirection(which,v){
+ if(!Number.isFinite(v)||mode==='proof'||(mode==='quiz'&&(quiz.type!=='construct'||answered)))return;
+ active()[which]=Math.round(clamp(v,-45,45));
+ if(mode==='quiz'&&feedback){feedback='';q('#gd-feedback').textContent='Перевір побудову, коли будеш готовий.'}draw();
+}
+root.addEventListener('click',e=>{
+ const b=e.target.closest('button');if(!b)return;
+ if(b.dataset.mode)setMode(b.dataset.mode);else if(b.dataset.goto)setMode(b.dataset.goto);else if(b.dataset.preset)setPreset(b.dataset.preset);else if(b.dataset.method)setMethod(b.dataset.method);
+ else if(b.dataset.step!==undefined)setStep(Number(b.dataset.step));
+ else if(b.id==='gd-prev')setStep(step-1);
+ else if(b.id==='gd-next'){if(step===proof[method].length-1)setMode('quiz');else setStep(step+1)}
+ else if(b.id==='gd-align-a')setDirection('a',0);
+ else if(b.id==='gd-align-b')setDirection('b',0);
+ else if(b.id==='gd-align-all'&&mode==='explore'){scene.a=0;scene.b=0;draw()}
+ else if(b.id==='gd-reset'){scene={...initial};showTrans.checked=true;controls();draw()}
+ else if(b.id==='gd-newquiz'){quiz=makeQuiz(++quizIndex);answered=false;selected='';feedback='';renderQuiz()}
+ else if(b.id==='gd-checkconstruction'&&!answered&&quiz.type==='construct'){
+  attempts++;answered=relations(quiz.scene).both;
+  if(answered){correct++;feedback='Правильно! '+quiz.explain}else feedback='Не обидві умови виконано. Зміни напрям a або b і спробуй ще.';
+  renderQuiz();
+ }else if(b.dataset.answer!==undefined&&!answered&&quiz.type==='choice'){
+  selected=b.dataset.answer;answered=true;attempts++;const valid=selected===quiz.answer;if(valid)correct++;
+  feedback=(valid?'Правильно! ':'Не зовсім. ')+quiz.explain;renderQuiz();
+ }
+});
+aInput.addEventListener('input',()=>setDirection('a',Number(aInput.value)-90));bInput.addEventListener('input',()=>setDirection('b',Number(bInput.value)-90));
+gapInput.addEventListener('input',()=>{if(mode==='explore'){scene.gap=Math.round(clamp(Number(gapInput.value),.8,1.25)*20)/20;draw()}});
+rotInput.addEventListener('input',()=>{if(mode==='explore'){scene.rot=clamp(Number(rotInput.value),-35,35);draw()}});
+showTrans.addEventListener('change',()=>{if(mode==='explore')draw()});
+svg.addEventListener('pointerdown',e=>{
+ const target=e.target.closest('[data-handle]');if(!target||drag||mode==='proof'||(mode==='quiz'&&(quiz.type!=='construct'||answered)))return;
+ e.preventDefault();drag={id:e.pointerId,which:target.dataset.handle};svg.setPointerCapture(e.pointerId);
+});
+svg.addEventListener('pointermove',e=>{
+ if(!drag||drag.id!==e.pointerId)return;const r=svg.getBoundingClientRect(),g=origins(active()),o=drag.which==='a'?g.A:g.B,v=sub(world(e.clientX-r.left,e.clientY-r.top),o);
+ if(dist(v)<.10)return;let d=Math.atan2(v.y,v.x)*180/Math.PI;if(d<0)d+=180;setDirection(drag.which,d-90);
+});
+function stop(e){if(drag&&drag.id===e.pointerId){drag=null;if(svg.hasPointerCapture(e.pointerId))svg.releasePointerCapture(e.pointerId)}}
+svg.addEventListener('pointerup',stop);svg.addEventListener('pointercancel',stop);svg.addEventListener('lostpointercapture',stop);
+if(typeof ResizeObserver!=='undefined')new ResizeObserver(draw).observe(svg);
+setMode('explore');
+})();
+</script>
+</body></html>
