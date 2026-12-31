@@ -1,0 +1,332 @@
+<!doctype html>
+<html lang="uk"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Інтерактивна геометрія: перша ознака рівності трикутників за двома сторонами та кутом між ними.">
+<title>Перша ознака рівності трикутників · GeoDraw</title><style>
+:root{color-scheme:light dark}
+*{box-sizing:border-box}
+body{margin:0;background:light-dark(#eef3f7,#111720);color:light-dark(#172b3a,#e9eff5);font:16px/1.5 system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+.gd-shell{max-width:1150px;margin:auto;padding:22px 16px 48px}
+.gd-back{display:inline-block;color:light-dark(#124f5a,#80e2d5);margin:0 0 12px;font-weight:650;text-decoration:none;font-size:14px}
+.gd-back:hover{text-decoration:underline}
+#geo-sas{--g-bg:light-dark(#f8fafc,#151b25);--g-paper:light-dark(#fff,#202835);--g-border:light-dark(#d9e1e8,#384454);--g-text:light-dark(#172b3a,#e9eff5);--g-muted:light-dark(#526878,#a6b7c6);--g-brand:light-dark(#124f5a,#80e2d5);--g-teal:light-dark(#007f78,#63dbc4);--g-amber:light-dark(#a45d0c,#ffbd70);--g-tint:light-dark(#e9f6f3,#1b393d);--g-dot:light-dark(#bfcfd8,#445565);--g-action:#086c69;--g-success:light-dark(#00744c,#8de3ad);--g-error:light-dark(#b13232,#ffaaaa);color:var(--g-text);font:16px/1.5 system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;width:100%}
+#geo-sas .gd-page{background:var(--g-bg);border:1px solid var(--g-border);border-radius:14px;overflow:hidden}
+#geo-sas .gd-header{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:14px 20px;background:var(--g-paper);border-bottom:1px solid var(--g-border);flex-wrap:wrap}
+#geo-sas .gd-brand{font-size:21px;font-weight:700;letter-spacing:-.7px;display:flex;align-items:center;gap:8px;color:var(--g-brand)}
+#geo-sas .gd-logo{display:grid;place-items:center;width:32px;height:32px;border-radius:8px;background:var(--g-tint);font-size:24px;line-height:1}
+#geo-sas .gd-breadcrumb,#geo-sas .gd-kicker{color:var(--g-muted);font-size:13px}
+#geo-sas .gd-intro{padding:24px 20px 18px}
+#geo-sas h1{font-size:clamp(25px,3.6vw,34px);line-height:1.16;letter-spacing:-.6px;margin:5px 0 10px;font-weight:680}
+#geo-sas .gd-theorem{font-size:19px;font-weight:650;color:var(--g-brand);margin:0 0 4px}
+#geo-sas .gd-subtitle{color:var(--g-muted);max-width:76ch;margin:0;line-height:1.55}
+#geo-sas .gd-tabs{display:flex;gap:18px;padding:0 20px;border-bottom:1px solid var(--g-border);flex-wrap:wrap}
+#geo-sas button{font:inherit;color:inherit;touch-action:manipulation}
+#geo-sas button:not(:disabled){cursor:pointer}
+#geo-sas button:disabled{opacity:.45;cursor:default}
+#geo-sas button:focus-visible,#geo-sas input:focus-visible{outline:3px solid var(--g-teal);outline-offset:3px}
+#geo-sas .gd-tabs button{border:0;background:transparent;color:var(--g-muted);padding:11px 3px;border-bottom:3px solid transparent;display:flex;align-items:center;gap:6px;font-weight:550}
+#geo-sas .gd-tabs button[aria-pressed=true]{border-bottom-color:var(--g-teal);color:var(--g-brand)}
+#geo-sas .gd-icon{display:inline-block;text-align:center;width:1em;flex:none}
+#geo-sas .gd-workspace{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(285px,1fr);gap:16px;padding:18px 20px}
+#geo-sas .gd-board,#geo-sas .gd-side{background:var(--g-paper);border:1px solid var(--g-border);border-radius:11px;min-width:0}
+#geo-sas .gd-board{overflow:hidden;align-self:start}
+#geo-sas .gd-boardtop{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:12px 14px;border-bottom:1px solid var(--g-border);font-weight:600;flex-wrap:wrap}
+#geo-sas .gd-draghint{font-size:13px;font-weight:400;display:flex;gap:5px;align-items:center;color:var(--g-muted)}
+#geo-sas .gd-diagram{display:block;width:100%;height:clamp(300px,40vw,405px);background-image:radial-gradient(var(--g-dot) .65px,transparent .65px);background-size:17px 17px;touch-action:pan-y}
+#geo-sas .gd-boardcontrols{padding:12px 14px;border-top:1px solid var(--g-border);display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+#geo-sas .gd-rangebox{flex:1;min-width:140px}
+#geo-sas .gd-rangebox label{display:flex;justify-content:space-between;align-items:center;color:var(--g-muted);font-size:13px}
+#geo-sas #gd-angleout{font-size:17px;font-weight:650;color:var(--g-teal);font-variant-numeric:tabular-nums}
+#geo-sas input[type=range]{width:100%;margin:9px 0 3px;accent-color:var(--g-action)}
+#geo-sas .gd-reset,#geo-sas .gd-secondary,#geo-sas .gd-primary{display:inline-flex;gap:6px;align-items:center;justify-content:center;padding:9px 13px;border:1px solid var(--g-border);border-radius:7px;background:var(--g-paper);font-weight:550;min-height:42px}
+#geo-sas .gd-reset{color:var(--g-muted)}
+#geo-sas .gd-primary{background:var(--g-action);color:#fff;border-color:var(--g-action)}
+#geo-sas .gd-side{padding:18px}
+#geo-sas h2{font-size:20px;letter-spacing:-.25px;font-weight:650;margin:0 0 6px}
+#geo-sas p{margin:0 0 12px}
+#geo-sas .gd-side p{color:var(--g-muted)}
+#geo-sas .gd-pair{border-bottom:1px solid var(--g-border);padding:11px 0}
+#geo-sas .gd-pairhead{display:flex;align-items:center;gap:8px;color:var(--g-muted);font-size:13px}
+#geo-sas .gd-dot{width:9px;height:9px;border-radius:50%;background:var(--g-teal);flex:none}
+#geo-sas .gd-dot.gd-amber{background:var(--g-amber)}
+#geo-sas .gd-equation,#geo-sas .gd-values{display:grid;grid-template-columns:1fr 24px 1fr;text-align:center;align-items:center;font-variant-numeric:tabular-nums}
+#geo-sas .gd-equation{font-size:14px;margin-top:7px}
+#geo-sas .gd-values{font-size:27px;line-height:1.3;letter-spacing:-.6px}
+#geo-sas .gd-values strong{font-weight:650}
+#geo-sas .gd-tealtext{color:var(--g-teal)}
+#geo-sas .gd-ambertext{color:var(--g-amber)}
+#geo-sas .gd-check{display:flex;align-items:center;gap:8px;margin:13px 0;color:var(--g-muted);font-size:14px;cursor:pointer}
+#geo-sas input[type=checkbox]{accent-color:var(--g-action);width:18px;height:18px}
+#geo-sas .gd-insight{display:flex;gap:8px;background:var(--g-tint);border-radius:8px;padding:12px;margin-bottom:12px;color:var(--g-brand);font-size:14px}
+#geo-sas .gd-insight p{font-size:13px;color:var(--g-text);margin:2px 0 0}
+#geo-sas .gd-side .gd-primary[data-goto]{width:100%}
+#geo-sas .gd-footer{display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;padding:0 20px 15px;color:var(--g-muted);font-size:13px}
+#geo-sas .gd-stepnav{display:flex;align-items:center;gap:6px;margin:0 0 15px}
+#geo-sas .gd-stepnav button{flex:none;width:35px;height:35px;border-radius:50%;border:1px solid var(--g-border);background:var(--g-paper);font-weight:600;color:var(--g-muted)}
+#geo-sas .gd-stepnav button[aria-pressed=true]{background:var(--g-action);color:#fff;border-color:var(--g-action)}
+#geo-sas .gd-stepnav span{height:1px;background:var(--g-border);flex:1}
+#geo-sas .gd-proof-formula{background:var(--g-tint);color:var(--g-brand);font-size:19px;font-weight:600;padding:15px 8px;border-radius:8px;text-align:center;line-height:1.8;margin:14px 0;overflow-wrap:anywhere}
+#geo-sas .gd-stepdetail{font-size:14px;color:var(--g-muted);min-height:75px}
+#geo-sas .gd-proofbottom{display:flex;justify-content:space-between;gap:8px;margin-top:18px}
+#geo-sas .gd-options{display:flex;flex-direction:column;gap:8px;margin:14px 0}
+#geo-sas .gd-option{background:var(--g-paper);border:1px solid var(--g-border);border-radius:8px;padding:11px;text-align:left;font-weight:550}
+#geo-sas .gd-option[data-result=correct]{border-color:var(--g-success);color:var(--g-success);background:var(--g-tint);opacity:1}
+#geo-sas .gd-option[data-result=wrong]{border-color:var(--g-error);color:var(--g-error);opacity:1}
+#geo-sas #gd-feedback{min-height:55px;font-size:14px;margin:8px 0;color:var(--g-muted)}
+#geo-sas .gd-wide{width:100%}
+#geo-sas .gd-quizcount{font-size:13px;color:var(--g-muted);margin-top:10px;text-align:center}
+#geo-sas [hidden]{display:none!important}
+@media(max-width:730px){.gd-shell{padding:10px 8px 25px}#geo-sas .gd-workspace{grid-template-columns:1fr;padding:12px;gap:12px}#geo-sas .gd-intro{padding:17px 14px 13px}#geo-sas .gd-header{padding:12px 14px}#geo-sas .gd-tabs{padding:0 12px;gap:10px}#geo-sas .gd-tabs button{font-size:14px;gap:4px}#geo-sas .gd-footer{padding:0 14px 14px}#geo-sas .gd-diagram{height:300px}}
+@media(max-width:390px){#geo-sas .gd-tabs{gap:8px}#geo-sas .gd-tabs button{font-size:12px}#geo-sas .gd-tabs .gd-icon{display:none}#geo-sas .gd-diagram{height:270px}#geo-sas .gd-boardcontrols{gap:8px}}
+@media(pointer:coarse){#geo-sas button{min-height:44px}#geo-sas .gd-stepnav button{width:44px;height:44px}#geo-sas .gd-rangebox input{min-height:28px}}
+#geo-sas .gd-diagram{height:385px}
+#geo-sas .gd-board[data-stacked=true] .gd-diagram{height:500px}
+#geo-sas .gd-board[data-overlay=true] .gd-diagram{height:385px}
+#geo-sas .gd-diagram [data-drag]{touch-action:none;cursor:grab}
+#geo-sas .gd-toolbar{display:flex;flex-wrap:wrap;gap:8px;padding:10px 12px;border-bottom:1px solid var(--g-border);align-items:center}
+#geo-sas .gd-toolbar button{flex:1 1 132px;font-size:13px;min-height:39px;padding:8px}
+#geo-sas .gd-toolbar button[aria-pressed=true]{color:white;background:var(--g-action);border-color:var(--g-action)}
+#geo-sas .gd-controls{padding:12px 14px;border-top:1px solid var(--g-border)}
+#geo-sas .gd-parameter-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+#geo-sas fieldset{border:1px solid var(--g-border);border-radius:8px;padding:7px 10px 10px;min-width:0;margin:0}
+#geo-sas legend{font-size:13px;font-weight:650;padding:0 5px}
+#geo-sas .gd-rangebox{min-width:0;margin:3px 0}
+#geo-sas .gd-rangebox label{gap:6px}
+#geo-sas output{font-size:15px;font-weight:650;color:var(--g-brand);font-variant-numeric:tabular-nums;white-space:nowrap}
+#geo-sas .gd-orientation{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;align-items:center;margin-top:12px}
+#geo-sas .gd-orientation .gd-check{margin:0;font-size:13px}
+#geo-sas .gd-boardcaption{padding:9px 14px;border-top:1px solid var(--g-border);color:var(--g-muted);font-size:13px}
+#geo-sas .gd-table{width:100%;border-collapse:collapse;margin:12px 0;table-layout:fixed;font-variant-numeric:tabular-nums}
+#geo-sas .gd-table th,#geo-sas .gd-table td{padding:9px 3px;border-bottom:1px solid var(--g-border);font-size:13px;text-align:center;overflow-wrap:anywhere}
+#geo-sas .gd-table th{color:var(--g-muted);font-size:12px;font-weight:650}
+#geo-sas .gd-table td:nth-child(2){color:var(--g-teal);font-weight:700;font-size:16px}
+#geo-sas .gd-table td:nth-child(4){color:var(--g-amber);font-weight:700;font-size:16px}
+#geo-sas .gd-table td:nth-child(3){font-weight:700;font-size:17px;color:var(--g-muted)}
+#geo-sas .gd-table td[data-eq=true]{color:var(--g-success)}
+#geo-sas .gd-table td[data-eq=false]{color:var(--g-error)}
+#geo-sas .gd-table tr:last-child td{border-bottom:0}
+#geo-sas .gd-condition{padding:12px;background:var(--g-tint);color:var(--g-brand);border:1px solid var(--g-teal);border-radius:8px;margin:12px 0;text-align:center}
+#geo-sas .gd-condition[data-met=false]{background:var(--g-paper);color:var(--g-muted);border-color:var(--g-border)}
+#geo-sas .gd-condition strong{display:block;font-size:20px}
+#geo-sas .gd-condition small{display:block;font-size:13px;margin-top:3px}
+#geo-sas .gd-actions{display:grid;gap:8px}
+#geo-sas .gd-note{font-size:13px}
+#geo-sas .gd-stepnav{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px}
+#geo-sas .gd-stepnav button{width:100%;height:38px;border-radius:7px;min-width:0}
+#geo-sas .gd-stepdetail{min-height:0}
+#geo-sas .gd-quiz-given{background:var(--g-tint);color:var(--g-brand);font-size:16px;font-weight:650;text-align:center;padding:10px;border-radius:8px;margin:12px 0;white-space:pre-line}
+#geo-sas #gd-construction{margin:12px 0}
+#geo-sas #gd-match-status{font-size:13px;color:var(--g-muted);margin-bottom:9px}
+#geo-sas .gd-legend{display:flex;gap:13px;flex-wrap:wrap;color:var(--g-muted);font-size:13px;margin:8px 0}
+#geo-sas .gd-legend span{display:flex;gap:5px;align-items:center}
+#geo-sas .gd-legend i{width:20px;border-top:3px solid var(--g-teal)}
+#geo-sas .gd-legend i.second{border-color:var(--g-amber);border-top-style:dashed}
+@media(max-width:430px){#geo-sas .gd-side{padding:14px}#geo-sas .gd-parameter-grid{gap:7px}#geo-sas fieldset{padding:6px 7px 9px}#geo-sas .gd-controls{padding:10px 8px}#geo-sas .gd-orientation{grid-template-columns:1fr}#geo-sas .gd-toolbar{padding:8px}#geo-sas .gd-board[data-overlay=true] .gd-diagram{height:320px}}
+</style></head>
+<body><main class="gd-shell"><a class="gd-back" href="../">← Додаткові матеріали</a>
+<div id="geo-sas"><div class="gd-page"><header class="gd-header"><div class="gd-brand"><span class="gd-logo" aria-hidden="true">⌖</span>GeoDraw</div><span class="gd-breadcrumb">Планіметрія / 7 клас</span></header>
+<section class="gd-intro"><div class="gd-kicker">Рівність трикутників</div><h1>Перша ознака рівності трикутників — за двома сторонами та кутом між ними</h1><p class="gd-theorem">Якщо дві сторони й кут між ними одного трикутника відповідно дорівнюють двом сторонам і куту між ними другого трикутника, то такі трикутники рівні.</p><p class="gd-subtitle">СКС: AB = A₁B₁, AC = A₁C₁, ∠BAC = ∠B₁A₁C₁ ⇒ △ABC = △A₁B₁C₁.</p></section>
+<nav class="gd-tabs" aria-label="Режим роботи"><button type="button" data-mode="explore" aria-pressed="true"><span class="gd-icon" aria-hidden="true">✥</span> Дослідження</button><button type="button" data-mode="proof" aria-pressed="false"><span class="gd-icon" aria-hidden="true">≡</span> Доведення</button><button type="button" data-mode="quiz" aria-pressed="false"><span class="gd-icon" aria-hidden="true">✓</span> Практика</button></nav>
+<div class="gd-workspace"><section class="gd-board" id="gd-board"><div class="gd-boardtop"><span>Геометрична побудова</span><span class="gd-draghint" id="gd-draghint">✥ Перетягни B, C, B₁ або C₁</span></div>
+<div class="gd-toolbar" id="gd-toolbar"><button type="button" class="gd-secondary" id="gd-overlay" aria-pressed="false">Накласти трикутники</button><button type="button" class="gd-secondary" id="gd-ssa">Кут не між сторонами</button><button type="button" class="gd-secondary" id="gd-reset">Скинути</button></div>
+<svg class="gd-diagram" role="img" aria-label="Два трикутники" xmlns="http://www.w3.org/2000/svg"></svg>
+<div class="gd-boardcaption" id="gd-caption">Обидва трикутники зображено в однаковому масштабі.</div>
+<div class="gd-controls" id="gd-controls"><div class="gd-parameter-grid"><fieldset id="gd-fields-0" style="color:var(--g-teal)"><legend>△ ABC</legend><div class="gd-rangebox"><label for="gd-0-p">AB<output id="gd-0-p-out" for="gd-0-p"></output></label><input type="range" id="gd-0-p" data-triangle="0" data-param="p" min="2" max="6" step="0.5"></div><div class="gd-rangebox"><label for="gd-0-q">AC<output id="gd-0-q-out" for="gd-0-q"></output></label><input type="range" id="gd-0-q" data-triangle="0" data-param="q" min="2" max="6" step="0.5"></div><div class="gd-rangebox"><label for="gd-0-a">∠BAC<output id="gd-0-a-out" for="gd-0-a"></output></label><input type="range" id="gd-0-a" data-triangle="0" data-param="a" min="25" max="145" step="1"></div></fieldset><fieldset id="gd-fields-1" style="color:var(--g-amber)"><legend>△ A₁B₁C₁</legend><div class="gd-rangebox"><label for="gd-1-p">A₁B₁<output id="gd-1-p-out" for="gd-1-p"></output></label><input type="range" id="gd-1-p" data-triangle="1" data-param="p" min="2" max="6" step="0.5"></div><div class="gd-rangebox"><label for="gd-1-q">A₁C₁<output id="gd-1-q-out" for="gd-1-q"></output></label><input type="range" id="gd-1-q" data-triangle="1" data-param="q" min="2" max="6" step="0.5"></div><div class="gd-rangebox"><label for="gd-1-a">∠B₁A₁C₁<output id="gd-1-a-out" for="gd-1-a"></output></label><input type="range" id="gd-1-a" data-triangle="1" data-param="a" min="25" max="145" step="1"></div></fieldset></div><div class="gd-orientation" id="gd-orientation"><div class="gd-rangebox"><label for="gd-rot">Поворот другого трикутника <output id="gd-rot-out" for="gd-rot"></output></label><input type="range" id="gd-rot" min="-180" max="180" step="5"></div><label class="gd-check"><input type="checkbox" id="gd-mirror"> Відобразити</label></div></div></section>
+<section class="gd-side"><div data-panel="explore"><h2>Перевір три умови СКС</h2><p>Порівняй дві пари відповідних сторін і кути між ними. Змінюй будь-який із трикутників.</p><table class="gd-table"><thead><tr><th scope="col">Елемент</th><th scope="col">ABC</th><th scope="col" aria-label="Порівняння"></th><th scope="col">A₁B₁C₁</th></tr></thead><tbody>
+<tr><td>Сторона AB / A₁B₁</td><td id="gd-p0"></td><td id="gd-ep"></td><td id="gd-p1"></td></tr>
+<tr><td>Сторона AC / A₁C₁</td><td id="gd-q0"></td><td id="gd-eq"></td><td id="gd-q1"></td></tr>
+<tr><td>Кут при A / A₁</td><td id="gd-a0"></td><td id="gd-ea"></td><td id="gd-a1"></td></tr>
+<tr><td>Третя сторона BC / B₁C₁</td><td id="gd-r0"></td><td id="gd-er"></td><td id="gd-r1"></td></tr></tbody></table>
+<div class="gd-condition" id="gd-result" data-met="false" aria-live="polite"><strong id="gd-result-text"></strong><small id="gd-result-note"></small></div>
+<div class="gd-legend"><span><i></i> △ABC</span><span><i class="second"></i> △A₁B₁C₁</span></div>
+<p class="gd-note" id="gd-why"></p><div class="gd-actions"><button type="button" class="gd-secondary gd-wide" id="gd-match">Зрівняти дві сторони й кут</button><button type="button" class="gd-primary gd-wide" data-goto="proof">Перейти до доведення →</button></div></div>
+<div data-panel="proof" hidden><div class="gd-stepnav" aria-label="Кроки доведення" id="gd-stepnav"></div><div aria-live="polite"><div class="gd-kicker" id="gd-step-label"></div><h2 id="gd-proof-title"></h2><p id="gd-proof-text"></p><div class="gd-proof-formula" id="gd-proof-formula"></div><div class="gd-stepdetail" id="gd-proof-detail"></div></div><div class="gd-proofbottom"><button type="button" class="gd-secondary" id="gd-prev">‹ Назад</button><button type="button" class="gd-primary" id="gd-next">Далі ›</button></div><p class="gd-note" style="margin-top:14px">Опора: принцип накладання (руху без зміни довжин і кутів), єдиність відкладання кута й відрізка.</p></div>
+<div data-panel="quiz" hidden><h2>Перевір себе</h2><p id="gd-question"></p><div id="gd-given" class="gd-quiz-given"></div><div class="gd-options" id="gd-options"></div><div id="gd-construction" hidden><p id="gd-match-status"></p><button type="button" class="gd-primary gd-wide" id="gd-checkconstruction">Перевірити побудову</button></div><div id="gd-feedback" aria-live="polite"></div><button type="button" class="gd-secondary gd-wide" id="gd-newquiz">Інше завдання →</button><div class="gd-quizcount" id="gd-score">Правильних спроб: 0 із 0</div></div></section></div>
+<footer class="gd-footer"><span>Довжини — в умовних одиницях, кути — у градусах.</span><span>Тема: рівність трикутників</span></footer></div></div></main>
+<script>
+(function(){
+'use strict';
+const root=document.getElementById('geo-sas');if(!root)return;
+const q=s=>root.querySelector(s),qa=s=>Array.from(root.querySelectorAll(s));
+const svg=q('.gd-diagram'),board=q('#gd-board');
+const Color={first:'var(--g-teal)',second:'var(--g-amber)',ink:'var(--g-text)',muted:'var(--g-muted)',paper:'var(--g-paper)'};
+const P=(x,y)=>({x,y}),add=(a,b)=>P(a.x+b.x,a.y+b.y),sub=(a,b)=>P(a.x-b.x,a.y-b.y),mul=(a,k)=>P(a.x*k,a.y*k),norm=a=>Math.hypot(a.x,a.y),mid=(a,b)=>mul(add(a,b),.5),dot=(a,b)=>a.x*b.x+a.y*b.y;
+const rad=d=>d*Math.PI/180,clamp=(x,a,b)=>Math.max(a,Math.min(b,x)),finite=x=>Number(x.toFixed(3)),eq=(a,b)=>Math.abs(a-b)<1e-8,roundLen=x=>Math.round(clamp(x,2,6)*2)/2;
+const format=n=>Number(n.toFixed(2)).toString().replace('.',',');
+const measure=n=>(eq(n,Math.round(n*100)/100)?'':'≈ ')+format(n);
+function rotate(v,degree){const t=rad(degree);return P(v.x*Math.cos(t)-v.y*Math.sin(t),v.x*Math.sin(t)+v.y*Math.cos(t))}
+function geometry(t,rot=0,mirror=false){const a=P(0,0),b=rotate(P(t.p,0),rot),c=rotate(P(t.q*Math.cos(rad(t.a)),(mirror?-1:1)*t.q*Math.sin(rad(t.a))),rot);return [a,b,c]}
+function third(t){const g=geometry(t);return norm(sub(g[1],g[2]))}
+function conditions(s){const [u,v]=s.t,p=eq(u.p,v.p),q=eq(u.q,v.q),a=eq(u.a,v.a),r=eq(third(u),third(v));return {p,q,a,r,all:p&&q&&a}}
+function sceneOf(t0,t1,rot=25,mirror=false){return {t:[{...t0},{...t1}],rot,mirror,overlay:false}}
+const start=()=>sceneOf({p:4.5,q:3.5,a:63},{p:3.5,q:4.5,a:85},-25,false);
+const ssa=()=>sceneOf({p:6,q:2,a:60},{p:6,q:4,a:60},0,false);
+const proofScene=sceneOf({p:5,q:3.5,a:65},{p:5,q:3.5,a:65},35,true);
+const proof=[
+ {title:'Дано та довести',text:'У трикутниках ABC і A₁B₁C₁ відповідно рівні сторони AB та A₁B₁, AC та A₁C₁, а також кути між цими сторонами.',formula:'AB = A₁B₁<br>AC = A₁C₁<br>∠BAC = ∠B₁A₁C₁',detail:'Довести: △ABC = △A₁B₁C₁. Другий трикутник може бути повернутий або дзеркально відображений.'},
+ {title:'Суміщаємо перші сторони',text:'Накладемо другий трикутник на перший так, щоб A₁ збіглася з A, а промінь A₁B₁ — з променем AB. За потреби перевернемо трикутник, щоб C₁ і C лежали з одного боку від прямої AB.',formula:'A₁ → A<br>A₁B₁ = AB ⇒ B₁ → B',detail:'На цьому кроці показано тільки накладену сторону A₁B₁. Рівні відрізки на одному промені з початком у A мають спільний кінець.'},
+ {title:'Суміщаємо промені',text:'Оскільки кути при A та A₁ рівні і відкладені від одного променя в одну півплощину, промінь, на якому після накладання лежить C₁, збігається з променем AC.',formula:'∠B₁A₁C₁ = ∠BAC<br>промінь A₁C₁ суміщається з AC',detail:'Штриховою лінією показано напрям другого променя, ще не фіксуючи його кінцеву точку.'},
+ {title:'Суміщаємо другу пару сторін',text:'На спільному промені AC від точки A відкладено рівні відрізки A₁C₁ та AC. За єдиністю відкладання відрізка точка C₁ збігається з C.',formula:'A₁C₁ = AC ⇒ C₁ → C<br>A₁ → A; B₁ → B; C₁ → C',detail:'Всі три відповідні вершини збіглися. Отже, збіглася й третя сторона B₁C₁ з BC.'},
+ {title:'Висновок',text:'Під час накладання всі відповідні вершини та сторони збіглися без зміни довжин і кутів. За означенням рівних трикутників вони рівні.',formula:'AB = A₁B₁; AC = A₁C₁<br>∠BAC = ∠B₁A₁C₁<br>⇒ △ABC = △A₁B₁C₁',detail:'Перша ознака рівності трикутників — СКС. Зокрема BC = B₁C₁, ∠ABC = ∠A₁B₁C₁, ∠ACB = ∠A₁C₁B₁.'}
+];
+const integer=(a,b)=>a+Math.floor(Math.random()*(b-a+1)),sample=arr=>arr[integer(0,arr.length-1)];
+function shuffled(items){const a=items.slice();for(let i=a.length-1;i>0;i--){const j=integer(0,i);[a[i],a[j]]=[a[j],a[i]]}return a}
+function quizFor(i){
+ const type=i%6,t={p:integer(6,12)/2,q:integer(4,10)/2,a:integer(8,21)*5},s=sceneOf(t,t,integer(-6,6)*5,!!integer(0,1)),base={s,type:'choice',given:'',marks:true};
+ if(type===0)return {...base,given:'AB = A₁B₁; AC = A₁C₁;\n∠BAC = ∠B₁A₁C₁',question:'За якою ознакою можна довести рівність цих трикутників?',choices:shuffled([['sas','За двома сторонами та кутом між ними (СКС)'],['sss','За трьома сторонами (ССС)'],['asa','За стороною і двома прилеглими кутами (КСК)']]),answer:'sas',explain:'Умовою задано дві сторони і саме кут між ними.'};
+ if(type===1){return {...base,given:'Сторони AB і BC',question:'Який кут лежить між сторонами AB і BC?',marks:false,choices:shuffled([['A','∠BAC'],['B','∠ABC'],['C','∠ACB']]),answer:'B',explain:'AB і BC мають спільну вершину B, тому кут між ними — ∠ABC.'}}
+ if(type===2){s.t[1].a=t.a===105?75:t.a+10;return {...base,given:'AB = A₁B₁; AC = A₁C₁',question:'Якої рівності бракує для застосування першої ознаки саме до цих сторін?',choices:shuffled([['A','∠BAC = ∠B₁A₁C₁'],['B','∠ABC = ∠A₁B₁C₁'],['C','∠ACB = ∠A₁C₁B₁']]),answer:'A',explain:'AB і AC утворюють кут при A, відповідно A₁B₁ і A₁C₁ — кут при A₁.'}}
+ if(type===3)return {...base,given:'△ABC = △A₁B₁C₁',question:'Яка сторона другого трикутника відповідає стороні BC першого?',choices:shuffled([['p','A₁B₁'],['q','A₁C₁'],['r','B₁C₁']]),answer:'r',explain:'За порядком вершин B ↔ B₁ та C ↔ C₁, отже BC = B₁C₁.'};
+ if(type===4)return {...base,s:ssa(),given:'AB = A₁B₁ = 6; BC = B₁C₁;\n∠BAC = ∠B₁A₁C₁ = 60°',question:'Чи достатньо цих умов для застосування СКС до пар AB, BC та A₁B₁, B₁C₁?',choices:[['yes','Так'],['no','Ні']],answer:'no',explain:'Кут між AB і BC — при B, а задано кут при A. Тут AC = 2, A₁C₁ = 4, тому трикутники не рівні.'};
+ s.t[1]={p:t.p===6?4:t.p+1,q:t.q===5?3:t.q+1,a:t.a===105?70:t.a+10};return {...base,type:'construct',given:'AB = '+format(t.p)+'; AC = '+format(t.q)+'; ∠BAC = '+t.a+'°',question:'Зміни другий трикутник так, щоб він став рівним першому за ознакою СКС.',explain:'Усі три задані рівності виконано.'};
+}
+let mode='explore',scene=start(),step=0,quizIndex=0,quiz=quizFor(0),answered=false,selected='',correct=0,attempts=0,feedback='',drag=null,lastMaps=[],W=600,H=385;
+function active(){return mode==='explore'?scene:mode==='proof'?proofScene:quiz.s}
+function isOverlay(){return mode==='proof'?step>0:mode==='explore'&&scene.overlay}
+function bounds(pts){return {minX:Math.min(...pts.map(p=>p.x)),maxX:Math.max(...pts.map(p=>p.x)),minY:Math.min(...pts.map(p=>p.y)),maxY:Math.max(...pts.map(p=>p.y))}}
+function mappings(geoms,w,h,overlay){
+ const stacked=w<460&&!overlay,panels=overlay?[{x:0,y:0,w,h}]:stacked?[{x:0,y:0,w,h:h/2},{x:0,y:h/2,w,h:h/2}]:[{x:0,y:0,w:w/2,h},{x:w/2,y:0,w:w/2,h}];
+ const boxes=overlay?[bounds(geoms.flat())]:geoms.map(bounds);
+ let scale=55;for(let i=0;i<boxes.length;i++){const a=boxes[i],b=panels[i];scale=Math.min(scale,(b.w-60)/Math.max(.25,a.maxX-a.minX),(b.h-72)/Math.max(.25,a.maxY-a.minY))}
+ scale=Math.max(1,scale);
+ const m=boxes.map((a,i)=>{const b=panels[i];return {scale,x:b.x+b.w/2-scale*(a.minX+a.maxX)/2,y:b.y+(b.h+18)/2+scale*(a.minY+a.maxY)/2,panel:b}});
+ return overlay?[m[0],m[0]]:m;
+}
+function screen(v,m){return P(m.x+m.scale*v.x,m.y-m.scale*v.y)}
+function world(v,m){return P((v.x-m.x)/m.scale,(m.y-v.y)/m.scale)}
+function xy(p){return finite(p.x)+','+finite(p.y)}
+function line(a,b,color,width=2.5,extra=''){return '<line x1="'+finite(a.x)+'" y1="'+finite(a.y)+'" x2="'+finite(b.x)+'" y2="'+finite(b.y)+'" stroke="'+color+'" stroke-width="'+width+'" stroke-linecap="round" '+extra+'/>'}
+function label(p,t,color,size=14){return '<text x="'+finite(clamp(p.x,15,W-15))+'" y="'+finite(clamp(p.y,13,H-6))+'" text-anchor="middle" font-weight="650" font-size="'+size+'" fill="'+color+'" stroke="'+Color.paper+'" stroke-width="4" paint-order="stroke" stroke-linejoin="round">'+t+'</text>'}
+function vertex(p,t,color,offset){return '<circle cx="'+finite(p.x)+'" cy="'+finite(p.y)+'" r="3.3" fill="'+color+'"/>'+label(add(p,offset),t,color)}
+function offsetOut(p,centroid,r=18){const d=sub(p,centroid),n=norm(d)||1;return add(mul(d,r/n),P(0,4))}
+function tick(a,b,color,count){const d=sub(b,a),n=norm(d);if(n<16)return '';const v=mul(d,1/n),perp=P(-v.y,v.x),o=mid(a,b);let str='';for(let i=0;i<count;i++){let c=add(o,mul(v,(i-(count-1)/2)*6));str+=line(add(c,mul(perp,-5)),add(c,mul(perp,5)),color,1.7)}return str}
+function angle(g,m,t,rot,mir,color,showValue){
+ const r=Math.min(23,Math.max(11,m.scale*.58)),A=screen(g[0],m),sign=mir?-1:1,pts=[],n=Math.ceil(t.a/6);
+ for(let j=0;j<=n;j++){const a=rad(rot+sign*t.a*j/n);pts.push(add(A,P(r*Math.cos(a),-r*Math.sin(a))))}
+ const d=rad(rot+sign*t.a/2),c=add(A,P((r+15)*Math.cos(d),-(r+15)*Math.sin(d)+4));
+ return '<polygon points="'+xy(A)+' '+pts.map(xy).join(' ')+'" fill="'+color+'" fill-opacity=".12"/><polyline points="'+pts.map(xy).join(' ')+'" stroke="'+color+'" stroke-width="1.9" fill="none"/>'+(showValue?label(c,t.a+'°',color,12):'');
+}
+function sideNote(a,b,c,text,color){const center=mid(a,b),d=sub(center,c),n=norm(d)||1;return label(add(center,add(mul(d,15/n),P(0,4))),text,color,12)}
+function shape(g,m,i,s,opts={}){
+ const c=i===0?Color.first:Color.second,dash=i===1?'stroke-dasharray="7 4"':'',pts=g.map(p=>screen(p,m)),[A,B,C]=pts,cen=mul(add(add(A,B),C),1/3),t=s.t[i],r=conditions(s),overlay=opts.overlay,names=i===0?['A','B','C']:['A₁','B₁','C₁'];
+ let h='<polygon points="'+pts.map(xy).join(' ')+'" fill="'+c+'" fill-opacity="'+(i===1?'.08':'.09')+'" stroke="none"/>';
+ h+=line(A,B,c,2.6,dash)+line(A,C,c,2.6,dash)+line(B,C,c,2,dash);
+ if(opts.marks){if(r.p)h+=tick(A,B,c,1);if(r.q)h+=tick(A,C,c,2);if(opts.showThird&&r.r)h+=tick(B,C,c,3);h+=angle(g,m,t,opts.rot||0,!!opts.mir,c,!overlay)}
+ if(!overlay){
+  for(let j=0;j<3;j++)h+=vertex(pts[j],names[j],c,offsetOut(pts[j],cen));
+  if(opts.values){
+   h+=sideNote(A,B,C,format(t.p),c)+sideNote(A,C,B,format(t.q),c);
+   if(opts.showThird)h+=sideNote(B,C,A,measure(third(t)),c);
+  }
+  if(opts.drag)for(let j=1;j<3;j++){const p=pts[j];h+='<circle cx="'+finite(p.x)+'" cy="'+finite(p.y)+'" r="5.4" fill="'+Color.paper+'" stroke="'+c+'" stroke-width="2.3"/><circle data-drag="'+i+':'+j+'" cx="'+finite(p.x)+'" cy="'+finite(p.y)+'" r="19" fill="transparent"/>'}
+ }
+ return h;
+}
+function overlayLabels(gs,m){
+ const a=gs[0].map(v=>screen(v,m)),b=gs[1].map(v=>screen(v,m)),cen=mul(add(add(a[0],a[1]),a[2]),1/3),n=['A','B','C'],mnames=['A₁','B₁','C₁'];let h='';
+ for(let j=0;j<3;j++){let d=norm(sub(a[j],b[j]));if(d<.00001){h+=vertex(a[j],n[j]+' = '+mnames[j],Color.ink,offsetOut(a[j],cen,23));}
+ else if(d<40){h+=vertex(a[j],n[j],Color.first,P(-17,-10));h+=vertex(b[j],mnames[j],Color.second,P(18,17))}
+ else{h+=vertex(a[j],n[j],Color.first,offsetOut(a[j],cen));h+=vertex(b[j],mnames[j],Color.second,offsetOut(b[j],cen))}}
+ return h;
+}
+function draw(){
+ const s=active(),overlay=isOverlay(),rect=svg.getBoundingClientRect();W=rect.width||600;
+ board.dataset.stacked=String(W<460);board.dataset.overlay=String(overlay);
+ H=svg.getBoundingClientRect().height||385;svg.setAttribute('viewBox','0 0 '+W+' '+H);
+ const rot=overlay?0:s.rot,mirror=overlay?false:s.mirror,gs=[geometry(s.t[0]),geometry(s.t[1],rot,mirror)];
+ const maps=drag?drag.maps:mappings(gs,W,H,overlay);lastMaps=maps;
+ const r=conditions(s),construct=mode==='quiz'&&quiz.type==='construct'&&!answered;
+ const interactive=mode==='explore'&&!overlay||construct;
+ const marked=mode!=='quiz'||quiz.marks;
+ const showThird=r.p&&r.r&&r.a&&!r.q;
+ let h='<title>'+ (overlay?'Накладання трикутників':'Два трикутники в однаковому масштабі')+'</title>';
+ if(!overlay){
+  const stacked=W<460;
+  h+=stacked?line(P(16,H/2),P(W-16,H/2),Color.muted,.7,'stroke-opacity=".35"'):line(P(W/2,15),P(W/2,H-15),Color.muted,.7,'stroke-opacity=".35"');
+  for(let i=0;i<2;i++){const b=maps[i].panel;h+=label(P(b.x+b.w/2,b.y+19),i===0?'△ ABC':'△ A₁B₁C₁',i===0?Color.first:Color.second,14)}
+  h+=shape(gs[0],maps[0],0,s,{marks:marked,values:mode==='explore'||construct||mode==='proof'||quiz.type==='choice'&&quizIndex%6===4,showThird,drag:interactive&&mode!=='quiz'});
+  h+=shape(gs[1],maps[1],1,s,{marks:marked,values:mode==='explore'||construct||mode==='proof'||quiz.type==='choice'&&quizIndex%6===4,showThird,drag:interactive,rot,mir:mirror});
+ }else if(mode==='proof'&&(step===1||step===2)){
+  const [A,B,C]=gs[0].map(v=>screen(v,maps[0]));h+=shape(gs[0],maps[0],0,s,{overlay:true,marks:step===2});h+=line(A,B,Color.second,3.2,'stroke-dasharray="7 4"');
+  if(step===2){h+=line(A,C,Color.second,3.2,'stroke-dasharray="7 4"')+angle(gs[0],maps[0],s.t[0],0,false,Color.second,true)}
+  h+=vertex(A,'A = A₁',Color.ink,P(-20,21))+vertex(B,'B = B₁',Color.ink,P(20,21))+vertex(C,'C',Color.first,P(0,-14));
+ }else{
+  h+=shape(gs[0],maps[0],0,s,{overlay:true,marks:true})+shape(gs[1],maps[1],1,s,{overlay:true,marks:true})+overlayLabels(gs,maps[0]);
+ }
+ svg.innerHTML=h;
+ const caption=mode==='proof'?
+  ['Дві рівні пари сторін і рівні кути між ними.','Сторони AB і A₁B₁ суміщено; інші елементи другого трикутника відкриємо далі.','Напрям променя A₁C₁ після накладання збігається з AC.','Відповідні вершини збігаються.','Повне суміщення трикутників.'][step]:
+  overlay?(r.all?'Повне суміщення: відповідні вершини збігаються.':'Суміщено A з A₁ та промені AB і A₁B₁; точки інших вершин можуть не збігатися.'):'Обидва трикутники в однаковому масштабі. '+(interactive?'Рухай вершини або повзунки.':'');
+ q('#gd-caption').textContent=caption;
+ svg.setAttribute('aria-label',mode==='proof'?'Доведення: '+proof[step].title:overlay?caption:'Два трикутники в однаковому масштабі: ABC та A₁B₁C₁.');
+ for(let i=0;i<2;i++)for(const key of ['p','q','a']){q('#gd-'+i+'-'+key).value=s.t[i][key];q('#gd-'+i+'-'+key+'-out').textContent=format(s.t[i][key])+(key==='a'?'°':'')}
+ q('#gd-rot').value=s.rot;q('#gd-rot-out').textContent=s.rot+'°';q('#gd-mirror').checked=s.mirror;
+ if(mode==='explore'){
+  for(const [key,one,two,e] of [['p',s.t[0].p,s.t[1].p,'ep'],['q',s.t[0].q,s.t[1].q,'eq'],['a',s.t[0].a,s.t[1].a,'ea'],['r',third(s.t[0]),third(s.t[1]),'er']]){
+   const str=v=>key==='r'?measure(v):format(v)+(key==='a'?'°':'');
+   q('#gd-'+key+'0').textContent=str(one);q('#gd-'+key+'1').textContent=str(two);
+   q('#gd-'+e).textContent=r[key]?'=':'≠';q('#gd-'+e).dataset.eq=String(r[key]);
+  }
+  q('#gd-result').dataset.met=String(r.all);
+  q('#gd-result-text').textContent=r.all?'△ABC = △A₁B₁C₁':'Умови СКС не виконано';
+  q('#gd-result-note').textContent=r.all?'Всі три умови виконано у відповідному порядку.':'Виконано '+[r.p,r.q,r.a].filter(Boolean).length+' із 3 умов за заданою відповідністю.';
+  q('#gd-why').textContent=r.all?'Третя сторона теж має однакову довжину. Поворот чи відображення не змінюють рівності. Натисни «Накласти трикутники».':showThird?'AB = A₁B₁, BC = B₁C₁, кути при A й A₁ рівні. Але цей кут не між AB і BC; AC ≠ A₁C₁. Отже, СКС не можна застосувати.':'Для висновку за СКС потрібні саме рівні відповідні сторони й кут між ними. Знаки порівняння обчислено до округлення.';
+  q('#gd-overlay').setAttribute('aria-pressed',String(overlay));q('#gd-overlay').textContent=overlay?'Розділити трикутники':'Накласти трикутники';
+  q('#gd-draghint').textContent=overlay?'Накладання без зміни розмірів':'✥ Перетягни B, C, B₁ або C₁';
+ }else if(construct)q('#gd-match-status').textContent='Виконано '+[r.p,r.q,r.a].filter(Boolean).length+' із 3 умов.';
+}
+function controls(){
+ const ex=mode==='explore',construct=mode==='quiz'&&quiz.type==='construct';
+ q('#gd-toolbar').hidden=!ex;q('#gd-controls').hidden=!ex&&!construct;q('#gd-orientation').hidden=!ex;
+ q('#gd-fields-0').disabled=construct;q('#gd-fields-1').disabled=construct&&answered;
+ q('#gd-draghint').hidden=!ex&&!construct;
+ if(construct)q('#gd-draghint').textContent='✥ Рухай B₁ або C₁';
+ q('#gd-rot').disabled=ex&&scene.overlay;q('#gd-mirror').disabled=ex&&scene.overlay;
+}
+function setStep(n){
+ if(n<0||n>=proof.length)return;step=n;const d=proof[n];q('#gd-stepnav').innerHTML=proof.map((v,i)=>'<button type="button" data-step="'+i+'" aria-pressed="'+(i===n)+'" aria-label="Крок '+(i+1)+': '+v.title+'">'+(i+1)+'</button>').join('');
+ q('#gd-step-label').textContent='Крок '+(n+1)+' з '+proof.length;q('#gd-proof-title').textContent=d.title;q('#gd-proof-text').textContent=d.text;q('#gd-proof-formula').innerHTML=d.formula;q('#gd-proof-detail').textContent=d.detail;
+ q('#gd-prev').disabled=n===0;q('#gd-next').textContent=n===proof.length-1?'До практики →':'Далі ›';draw();
+}
+function renderQuiz(){
+ q('#gd-question').textContent=quiz.question;q('#gd-given').textContent=quiz.given;
+ q('#gd-options').hidden=quiz.type==='construct';q('#gd-construction').hidden=quiz.type!=='construct';
+ if(quiz.type==='choice'){q('#gd-options').innerHTML=quiz.choices.map(([v,t])=>'<button type="button" class="gd-option" data-answer="'+v+'">'+t+'</button>').join('');
+ if(answered)qa('[data-answer]').forEach(b=>{b.disabled=true;if(b.dataset.answer===quiz.answer)b.dataset.result='correct';else if(b.dataset.answer===selected)b.dataset.result='wrong'})}
+ else q('#gd-checkconstruction').disabled=answered;
+ q('#gd-feedback').textContent=feedback||(quiz.type==='construct'?'Зрівняй три параметри другого трикутника з першим.':'Обери відповідь.');
+ q('#gd-score').textContent='Правильних спроб: '+correct+' із '+attempts;controls();draw();
+}
+function setMode(n){
+ if(!['explore','proof','quiz'].includes(n))return;drag=null;if(n==='proof'&&mode!=='proof')step=0;mode=n;
+ qa('[data-panel]').forEach(p=>p.hidden=p.dataset.panel!==mode);qa('[data-mode]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.mode===mode)));
+ controls();if(n==='proof')setStep(step);else if(n==='quiz')renderQuiz();else draw();
+}
+function allowed(i){return mode==='explore'||mode==='quiz'&&quiz.type==='construct'&&!answered&&i===1}
+function change(i,k,v){if(!allowed(i)||!Number.isFinite(v))return;active().t[i][k]=k==='a'?Math.round(clamp(v,25,145)):roundLen(v);if(mode==='quiz'){feedback='';q('#gd-feedback').textContent='Перевір побудову.'}draw()}
+root.addEventListener('click',e=>{
+ const b=e.target.closest('button');if(!b)return;
+ if(b.dataset.mode)setMode(b.dataset.mode);else if(b.dataset.goto)setMode(b.dataset.goto);
+ else if(b.dataset.step!==undefined)setStep(+b.dataset.step);else if(b.id==='gd-prev')setStep(step-1);else if(b.id==='gd-next'){if(step===proof.length-1)setMode('quiz');else setStep(step+1);}
+ else if(b.id==='gd-reset'&&mode==='explore'){scene=start();controls();draw()}
+ else if(b.id==='gd-ssa'&&mode==='explore'){scene=ssa();controls();draw()}
+ else if(b.id==='gd-overlay'&&mode==='explore'){scene.overlay=!scene.overlay;controls();draw()}
+ else if(b.id==='gd-match'&&mode==='explore'){scene.t[1]={...scene.t[0]};draw()}
+ else if(b.id==='gd-newquiz'&&mode==='quiz'){quiz=quizFor(++quizIndex);answered=false;selected='';feedback='';renderQuiz()}
+ else if(b.id==='gd-checkconstruction'&&mode==='quiz'&&!answered&&quiz.type==='construct'){attempts++;answered=conditions(quiz.s).all;if(answered){correct++;feedback='Правильно! '+quiz.explain}else feedback='Ще не всі три умови виконано. Зміни параметри та спробуй ще.';renderQuiz()}
+ else if(b.dataset.answer!==undefined&&mode==='quiz'&&!answered&&quiz.type==='choice'){selected=b.dataset.answer;answered=true;attempts++;const yes=selected===quiz.answer;if(yes)correct++;feedback=(yes?'Правильно! ':'Не зовсім. ')+quiz.explain;renderQuiz()}
+});
+qa('input[data-param]').forEach(i=>i.addEventListener('input',()=>change(+i.dataset.triangle,i.dataset.param,+i.value)));
+q('#gd-rot').addEventListener('input',e=>{if(mode==='explore'&&!scene.overlay){scene.rot=clamp(+e.target.value,-180,180);draw()}});
+q('#gd-mirror').addEventListener('change',e=>{if(mode==='explore'&&!scene.overlay){scene.mirror=e.target.checked;draw()}});
+svg.addEventListener('pointerdown',e=>{const t=e.target.closest('[data-drag]');if(!t||drag||isOverlay())return;const [i,j]=t.dataset.drag.split(':').map(Number);if(!allowed(i))return;e.preventDefault();drag={id:e.pointerId,i,j,maps:lastMaps};svg.setPointerCapture(e.pointerId)});
+svg.addEventListener('pointermove',e=>{
+ if(!drag||e.pointerId!==drag.id)return;const b=svg.getBoundingClientRect(),s=active(),i=drag.i,rot=i?s.rot:0,mir=i?s.mirror:false;
+ let v=rotate(world(P(e.clientX-b.left,e.clientY-b.top),drag.maps[i]),-rot);if(mir)v.y=-v.y;
+ if(drag.j===1)change(i,'p',v.x);else{const a=Math.atan2(v.y,v.x)*180/Math.PI;if(norm(v)<.05)return;s.t[i].q=roundLen(norm(v));change(i,'a',a)}
+});
+function release(e){if(!drag||drag.id!==e.pointerId)return;drag=null;if(svg.hasPointerCapture(e.pointerId))svg.releasePointerCapture(e.pointerId);draw()}
+svg.addEventListener('pointerup',release);svg.addEventListener('pointercancel',release);svg.addEventListener('lostpointercapture',release);
+if(typeof ResizeObserver!=='undefined')new ResizeObserver(draw).observe(svg);
+setMode('explore');
+})();
+</script></body></html>
