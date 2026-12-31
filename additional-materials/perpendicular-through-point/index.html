@@ -1,0 +1,470 @@
+<!doctype html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Інтерактивна геометрична лабораторія: існування та єдиність перпендикуляра через точку на прямій і поза прямою.">
+<title>Теорема про існування та єдиність перпендикуляра · GeoDraw</title>
+<style>
+:root{color-scheme:light dark}
+*{box-sizing:border-box}
+body{margin:0;background:light-dark(#eef3f7,#111720);color:light-dark(#172b3a,#e9eff5);font:16px/1.5 system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+.gd-shell{max-width:1150px;margin:auto;padding:22px 16px 48px}
+.gd-back{display:inline-block;color:light-dark(#124f5a,#80e2d5);margin:0 0 12px;font-weight:650;text-decoration:none;font-size:14px}
+.gd-back:hover{text-decoration:underline}
+#geo-perpendicular{--g-bg:light-dark(#f8fafc,#151b25);--g-paper:light-dark(#fff,#202835);--g-border:light-dark(#d9e1e8,#384454);--g-text:light-dark(#172b3a,#e9eff5);--g-muted:light-dark(#526878,#a6b7c6);--g-brand:light-dark(#124f5a,#80e2d5);--g-teal:light-dark(#007f78,#63dbc4);--g-amber:light-dark(#a45d0c,#ffbd70);--g-tint:light-dark(#e9f6f3,#1b393d);--g-dot:light-dark(#bfcfd8,#445565);--g-action:#086c69;--g-success:light-dark(#00744c,#8de3ad);--g-error:light-dark(#b13232,#ffaaaa);color:var(--g-text);font:16px/1.5 system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;width:100%}
+#geo-perpendicular .gd-page{background:var(--g-bg);border:1px solid var(--g-border);border-radius:14px;overflow:hidden}
+#geo-perpendicular .gd-header{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:14px 20px;background:var(--g-paper);border-bottom:1px solid var(--g-border);flex-wrap:wrap}
+#geo-perpendicular .gd-brand{font-size:21px;font-weight:700;letter-spacing:-.7px;display:flex;align-items:center;gap:8px;color:var(--g-brand)}
+#geo-perpendicular .gd-logo{display:grid;place-items:center;width:32px;height:32px;border-radius:8px;background:var(--g-tint);font-size:24px;line-height:1}
+#geo-perpendicular .gd-breadcrumb,#geo-perpendicular .gd-kicker{color:var(--g-muted);font-size:13px}
+#geo-perpendicular .gd-intro{padding:24px 20px 18px}
+#geo-perpendicular h1{font-size:clamp(25px,3.6vw,34px);line-height:1.16;letter-spacing:-.6px;margin:5px 0 10px;font-weight:680}
+#geo-perpendicular .gd-theorem{font-size:19px;font-weight:650;color:var(--g-brand);margin:0 0 4px}
+#geo-perpendicular .gd-subtitle{color:var(--g-muted);max-width:76ch;margin:0;line-height:1.55}
+#geo-perpendicular .gd-tabs{display:flex;gap:18px;padding:0 20px;border-bottom:1px solid var(--g-border);flex-wrap:wrap}
+#geo-perpendicular button{font:inherit;color:inherit;touch-action:manipulation}
+#geo-perpendicular button:not(:disabled){cursor:pointer}
+#geo-perpendicular button:disabled{opacity:.45;cursor:default}
+#geo-perpendicular button:focus-visible,#geo-perpendicular input:focus-visible{outline:3px solid var(--g-teal);outline-offset:3px}
+#geo-perpendicular .gd-tabs button{border:0;background:transparent;color:var(--g-muted);padding:11px 3px;border-bottom:3px solid transparent;display:flex;align-items:center;gap:6px;font-weight:550}
+#geo-perpendicular .gd-tabs button[aria-pressed=true]{border-bottom-color:var(--g-teal);color:var(--g-brand)}
+#geo-perpendicular .gd-icon{display:inline-block;text-align:center;width:1em;flex:none}
+#geo-perpendicular .gd-workspace{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(285px,1fr);gap:16px;padding:18px 20px}
+#geo-perpendicular .gd-board,#geo-perpendicular .gd-side{background:var(--g-paper);border:1px solid var(--g-border);border-radius:11px;min-width:0}
+#geo-perpendicular .gd-board{overflow:hidden;align-self:start}
+#geo-perpendicular .gd-boardtop{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:12px 14px;border-bottom:1px solid var(--g-border);font-weight:600;flex-wrap:wrap}
+#geo-perpendicular .gd-draghint{font-size:13px;font-weight:400;display:flex;gap:5px;align-items:center;color:var(--g-muted)}
+#geo-perpendicular .gd-diagram{display:block;width:100%;height:clamp(300px,40vw,405px);background-image:radial-gradient(var(--g-dot) .65px,transparent .65px);background-size:17px 17px;touch-action:pan-y}
+#geo-perpendicular .gd-boardcontrols{padding:12px 14px;border-top:1px solid var(--g-border);display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+#geo-perpendicular .gd-rangebox{flex:1;min-width:140px}
+#geo-perpendicular .gd-rangebox label{display:flex;justify-content:space-between;align-items:center;color:var(--g-muted);font-size:13px}
+#geo-perpendicular #gd-angleout{font-size:17px;font-weight:650;color:var(--g-teal);font-variant-numeric:tabular-nums}
+#geo-perpendicular input[type=range]{width:100%;margin:9px 0 3px;accent-color:var(--g-action)}
+#geo-perpendicular .gd-reset,#geo-perpendicular .gd-secondary,#geo-perpendicular .gd-primary{display:inline-flex;gap:6px;align-items:center;justify-content:center;padding:9px 13px;border:1px solid var(--g-border);border-radius:7px;background:var(--g-paper);font-weight:550;min-height:42px}
+#geo-perpendicular .gd-reset{color:var(--g-muted)}
+#geo-perpendicular .gd-primary{background:var(--g-action);color:#fff;border-color:var(--g-action)}
+#geo-perpendicular .gd-side{padding:18px}
+#geo-perpendicular h2{font-size:20px;letter-spacing:-.25px;font-weight:650;margin:0 0 6px}
+#geo-perpendicular p{margin:0 0 12px}
+#geo-perpendicular .gd-side p{color:var(--g-muted)}
+#geo-perpendicular .gd-pair{border-bottom:1px solid var(--g-border);padding:11px 0}
+#geo-perpendicular .gd-pairhead{display:flex;align-items:center;gap:8px;color:var(--g-muted);font-size:13px}
+#geo-perpendicular .gd-dot{width:9px;height:9px;border-radius:50%;background:var(--g-teal);flex:none}
+#geo-perpendicular .gd-dot.gd-amber{background:var(--g-amber)}
+#geo-perpendicular .gd-equation,#geo-perpendicular .gd-values{display:grid;grid-template-columns:1fr 24px 1fr;text-align:center;align-items:center;font-variant-numeric:tabular-nums}
+#geo-perpendicular .gd-equation{font-size:14px;margin-top:7px}
+#geo-perpendicular .gd-values{font-size:27px;line-height:1.3;letter-spacing:-.6px}
+#geo-perpendicular .gd-values strong{font-weight:650}
+#geo-perpendicular .gd-tealtext{color:var(--g-teal)}
+#geo-perpendicular .gd-ambertext{color:var(--g-amber)}
+#geo-perpendicular .gd-check{display:flex;align-items:center;gap:8px;margin:13px 0;color:var(--g-muted);font-size:14px;cursor:pointer}
+#geo-perpendicular input[type=checkbox]{accent-color:var(--g-action);width:18px;height:18px}
+#geo-perpendicular .gd-insight{display:flex;gap:8px;background:var(--g-tint);border-radius:8px;padding:12px;margin-bottom:12px;color:var(--g-brand);font-size:14px}
+#geo-perpendicular .gd-insight p{font-size:13px;color:var(--g-text);margin:2px 0 0}
+#geo-perpendicular .gd-side .gd-primary[data-goto]{width:100%}
+#geo-perpendicular .gd-footer{display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;padding:0 20px 15px;color:var(--g-muted);font-size:13px}
+#geo-perpendicular .gd-stepnav{display:flex;align-items:center;gap:6px;margin:0 0 15px}
+#geo-perpendicular .gd-stepnav button{flex:none;width:35px;height:35px;border-radius:50%;border:1px solid var(--g-border);background:var(--g-paper);font-weight:600;color:var(--g-muted)}
+#geo-perpendicular .gd-stepnav button[aria-pressed=true]{background:var(--g-action);color:#fff;border-color:var(--g-action)}
+#geo-perpendicular .gd-stepnav span{height:1px;background:var(--g-border);flex:1}
+#geo-perpendicular .gd-proof-formula{background:var(--g-tint);color:var(--g-brand);font-size:19px;font-weight:600;padding:15px 8px;border-radius:8px;text-align:center;line-height:1.8;margin:14px 0;overflow-wrap:anywhere}
+#geo-perpendicular .gd-stepdetail{font-size:14px;color:var(--g-muted);min-height:75px}
+#geo-perpendicular .gd-proofbottom{display:flex;justify-content:space-between;gap:8px;margin-top:18px}
+#geo-perpendicular .gd-options{display:flex;flex-direction:column;gap:8px;margin:14px 0}
+#geo-perpendicular .gd-option{background:var(--g-paper);border:1px solid var(--g-border);border-radius:8px;padding:11px;text-align:left;font-weight:550}
+#geo-perpendicular .gd-option[data-result=correct]{border-color:var(--g-success);color:var(--g-success);background:var(--g-tint);opacity:1}
+#geo-perpendicular .gd-option[data-result=wrong]{border-color:var(--g-error);color:var(--g-error);opacity:1}
+#geo-perpendicular #gd-feedback{min-height:55px;font-size:14px;margin:8px 0;color:var(--g-muted)}
+#geo-perpendicular .gd-wide{width:100%}
+#geo-perpendicular .gd-quizcount{font-size:13px;color:var(--g-muted);margin-top:10px;text-align:center}
+#geo-perpendicular [hidden]{display:none!important}
+@media(max-width:730px){.gd-shell{padding:10px 8px 25px}#geo-perpendicular .gd-workspace{grid-template-columns:1fr;padding:12px;gap:12px}#geo-perpendicular .gd-intro{padding:17px 14px 13px}#geo-perpendicular .gd-header{padding:12px 14px}#geo-perpendicular .gd-tabs{padding:0 12px;gap:10px}#geo-perpendicular .gd-tabs button{font-size:14px;gap:4px}#geo-perpendicular .gd-footer{padding:0 14px 14px}#geo-perpendicular .gd-diagram{height:300px}}
+@media(max-width:390px){#geo-perpendicular .gd-tabs{gap:8px}#geo-perpendicular .gd-tabs button{font-size:12px}#geo-perpendicular .gd-tabs .gd-icon{display:none}#geo-perpendicular .gd-diagram{height:270px}#geo-perpendicular .gd-boardcontrols{gap:8px}}
+@media(pointer:coarse){#geo-perpendicular button{min-height:44px}#geo-perpendicular .gd-stepnav button{width:44px;height:44px}#geo-perpendicular .gd-rangebox input{min-height:28px}}
+
+
+#geo-perpendicular .gd-diagram{height:clamp(300px,42vw,420px)}
+#geo-perpendicular .gd-casebar{display:flex;gap:7px;padding:10px 12px;border-bottom:1px solid var(--g-border);align-items:center;flex-wrap:wrap}
+#geo-perpendicular .gd-casebar button{flex:1 1 130px;font-size:13px;min-height:38px;padding:7px 8px;border:1px solid var(--g-border);background:var(--g-paper);border-radius:7px;font-weight:600}
+#geo-perpendicular .gd-casebar button[aria-pressed=true]{background:var(--g-action);border-color:var(--g-action);color:white}
+#geo-perpendicular .gd-casestatus{font-size:13px;color:var(--g-muted)}
+#geo-perpendicular .gd-boardcontrols{align-items:flex-end}
+#geo-perpendicular .gd-rangebox{min-width:140px}
+#geo-perpendicular .gd-rangebox output{font-size:17px;font-weight:650;color:var(--g-brand);font-variant-numeric:tabular-nums}
+#geo-perpendicular .gd-proof-prereq{font-size:12px;line-height:1.45;color:var(--g-muted);margin:12px 0 0}
+#geo-perpendicular .gd-angle-summary{text-align:center;padding:13px 8px 10px;border-bottom:1px solid var(--g-border);margin:0 0 12px}
+#geo-perpendicular .gd-angle-summary strong{display:block;font-size:35px;font-variant-numeric:tabular-nums;line-height:1.25}
+#geo-perpendicular .gd-relationship{font-size:17px;font-weight:650;margin:7px 0 0}
+#geo-perpendicular .gd-angle-caption{font-size:13px;color:var(--g-muted)}
+#geo-perpendicular .gd-legend{display:flex;flex-wrap:wrap;gap:12px;font-size:13px;color:var(--g-muted);margin:12px 0}
+#geo-perpendicular .gd-legend span{display:flex;align-items:center;gap:6px}
+#geo-perpendicular .gd-linekey{width:18px;border-top:3px solid var(--g-teal)}
+#geo-perpendicular .gd-linekey.candidate{border-color:var(--g-amber);border-top-style:dashed}
+#geo-perpendicular .gd-explore-actions{display:flex;gap:8px;flex-direction:column}
+#geo-perpendicular .gd-stepnav{display:grid;grid-template-columns:repeat(var(--step-count,3),minmax(0,1fr));gap:5px}
+#geo-perpendicular .gd-stepnav button{width:100%;height:35px;border-radius:8px;min-width:0}
+#geo-perpendicular .gd-proof-formula{font-size:17px}
+#geo-perpendicular .gd-stepdetail{min-height:50px}
+#geo-perpendicular .gd-proofbottom{margin-top:12px}
+#geo-perpendicular .gd-mode-note{font-size:12px;color:var(--g-muted);margin:8px 0 0}
+#geo-perpendicular .gd-quiz-result{font-size:24px;font-weight:650;color:var(--g-brand);text-align:center;margin:13px 0}
+#geo-perpendicular .gd-option{padding:10px 11px}
+#geo-perpendicular .gd-quizactions{display:flex;flex-direction:column;gap:8px}
+#geo-perpendicular #gd-feedback{min-height:45px}
+#geo-perpendicular .gd-diagram:focus-visible{outline:3px solid var(--g-teal);outline-offset:-4px}
+#geo-perpendicular .gd-casebar button:focus-visible{outline:3px solid var(--g-teal);outline-offset:2px}
+@media(max-width:730px){#geo-perpendicular .gd-diagram{height:328px}}
+@media(max-width:430px){#geo-perpendicular .gd-diagram{height:280px}#geo-perpendicular .gd-stepnav[data-many=true]{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(pointer:coarse){#geo-perpendicular .gd-casebar button,#geo-perpendicular .gd-stepnav button{min-height:44px;height:auto}}
+</style>
+</head>
+<body><main class="gd-shell">
+<a class="gd-back" href="../">← Додаткові матеріали</a>
+<div id="geo-perpendicular"><div class="gd-page">
+<header class="gd-header"><div class="gd-brand"><span class="gd-logo" aria-hidden="true">⌖</span>GeoDraw</div><span class="gd-breadcrumb">Планіметрія / 7 клас</span></header>
+<section class="gd-intro">
+<div class="gd-kicker">Початкові геометричні відомості</div>
+<h1>Теорема про існування та єдиність перпендикуляра до прямої через задану точку</h1>
+<p class="gd-theorem">Через будь-яку точку площини можна провести пряму, перпендикулярну до заданої прямої, і тільки одну.</p>
+<p class="gd-subtitle">Прямі називають перпендикулярними, якщо вони перетинаються під прямим кутом. Задана точка може належати прямій або лежати поза нею.</p>
+</section>
+<nav class="gd-tabs" aria-label="Режим роботи"><button type="button" data-mode="explore" aria-pressed="true"><span class="gd-icon" aria-hidden="true">✥</span> Дослідження</button><button type="button" data-mode="proof" aria-pressed="false"><span class="gd-icon" aria-hidden="true">≡</span> Доведення</button><button type="button" data-mode="quiz" aria-pressed="false"><span class="gd-icon" aria-hidden="true">✓</span> Практика</button></nav>
+<div class="gd-workspace">
+<section class="gd-board">
+<div class="gd-boardtop"><span>Геометрична побудова</span><span class="gd-draghint"><span aria-hidden="true">✥</span> Перетягни P або використай стрілки</span></div>
+<div class="gd-casebar"><button type="button" data-case="on" aria-pressed="false">Точка P на прямій</button><button type="button" data-case="off" aria-pressed="true">Точка P поза прямою</button></div>
+<div class="gd-casebar" id="gd-quizcase" hidden><span class="gd-casestatus"></span></div>
+<svg class="gd-diagram" role="img" aria-label="Пряма l, задана точка P та перпендикуляр через неї" xmlns="http://www.w3.org/2000/svg"></svg>
+<div class="gd-boardcontrols">
+<div class="gd-rangebox" id="gd-rotationbox"><label for="gd-rotation">Поворот побудови <output id="gd-rotationout" for="gd-rotation">0°</output></label><input type="range" id="gd-rotation" min="-40" max="40" step="1" value="0"/></div>
+<div class="gd-rangebox" id="gd-directionbox"><label for="gd-direction">Напрям m відносно l <output id="gd-directionout" for="gd-direction">90°</output></label><input type="range" id="gd-direction" min="45" max="135" step="1" value="90"/></div>
+<button type="button" class="gd-reset" aria-label="Відновити початкову побудову"><span aria-hidden="true">↺</span> Скинути</button>
+</div>
+</section>
+<section class="gd-side">
+<div data-panel="explore">
+<h2>Знайди перпендикуляр</h2>
+<p>Переміщуй P, обертай побудову та змінюй напрям пробної прямої m. За якого кута вона стає перпендикулярною до l?</p>
+<div class="gd-angle-summary"><div class="gd-angle-caption">Менший кут між прямими l і m</div><strong id="gd-measure" class="gd-tealtext">90°</strong><div class="gd-relationship" id="gd-relationship">m ⟂ l</div></div>
+<div class="gd-legend"><span><i class="gd-linekey"></i> Перпендикуляр</span><span><i class="gd-linekey candidate"></i> Пробна пряма m</span></div>
+<p id="gd-explore-note"></p>
+<div class="gd-insight"><span aria-hidden="true">◇</span><div><b>Зроби висновок</b><p>Пряма m перпендикулярна до l лише тоді, коли кут між ними дорівнює 90°. Зміна положення P або поворот усієї побудови не змінює цього.</p></div></div>
+<div class="gd-explore-actions"><button type="button" class="gd-secondary" id="gd-align">Встановити напрям 90°</button><button type="button" class="gd-primary" data-goto="proof">Перейти до доведення <span aria-hidden="true">→</span></button></div>
+</div>
+<div data-panel="proof" hidden>
+<div class="gd-stepnav" aria-label="Кроки доведення" id="gd-stepnav"></div>
+<div aria-live="polite"><div class="gd-kicker" id="gd-step-label"></div><h2 id="gd-proof-title"></h2><p id="gd-proof-text"></p><div class="gd-proof-formula" id="gd-proof-formula"></div><div class="gd-stepdetail" id="gd-proof-detail"></div></div>
+<div class="gd-proofbottom"><button type="button" class="gd-secondary" id="gd-prev"><span aria-hidden="true">‹</span> Назад</button><button type="button" class="gd-primary" id="gd-next">Далі <span aria-hidden="true">›</span></button></div>
+<p class="gd-proof-prereq" id="gd-prereq"></p>
+</div>
+<div data-panel="quiz" hidden>
+<h2>Перевір себе</h2><p id="gd-question"></p>
+<div class="gd-options" id="gd-options"></div>
+<div id="gd-quizconstruction" hidden><div class="gd-angle-caption">Менший кут між прямими</div><div class="gd-quiz-result" id="gd-quizmeasure"></div><p class="gd-mode-note">Змінюй напрям m повзунком під кресленням.</p><button type="button" class="gd-primary gd-wide" id="gd-checkconstruction">Перевірити побудову</button></div>
+<div id="gd-feedback" aria-live="polite"></div>
+<div class="gd-quizactions"><button type="button" class="gd-secondary gd-wide" id="gd-newquiz">Інше завдання <span aria-hidden="true">→</span></button></div>
+<div class="gd-quizcount" id="gd-score"></div>
+</div>
+</section></div>
+<footer class="gd-footer"><span>l — задана пряма, P — задана точка.</span><span>Тема: перпендикулярні прямі</span></footer>
+</div></div></main><noscript><p style="text-align:center">Для інтерактивної побудови потрібно ввімкнути JavaScript.</p></noscript>
+<script>
+
+(function(){
+  'use strict';
+  const root=document.getElementById('geo-perpendicular');
+  if(!root)return;
+  const q=s=>root.querySelector(s),qa=s=>[...root.querySelectorAll(s)];
+  const svg=q('.gd-diagram'),rotation=q('#gd-rotation'),direction=q('#gd-direction');
+  const C={ink:'var(--g-text)',muted:'var(--g-muted)',teal:'var(--g-teal)',amber:'var(--g-amber)',brand:'var(--g-brand)',paper:'var(--g-paper)'};
+  const proof={
+    on:[
+      {title:'Дано',text:'Точка P належить прямій l. Виберемо на прямій точку A, відмінну від P, і одну з півплощин відносно l.',formula:'P ∈ l',detail:'Потрібно довести, що через P можна провести рівно одну пряму, перпендикулярну до l.'},
+      {title:'Існування',text:'У вибраній півплощині від променя PA відкладемо кут 90°. Позначимо через PB отриманий промінь і проведемо через P та B пряму m.',formula:'∠APB = 90° ⇒ m ⟂ l',detail:'За аксіомою відкладання кута такий промінь PB існує. Отже, існує і пряма m.'},
+      {title:'Єдиність',text:'Будь-яка перпендикулярна до l пряма через P має в обраній півплощині промінь, який утворює з PA кут 90°. За аксіомою відкладання кута такий промінь єдиний.',formula:'Єдиний промінь PB<br>⇒ єдина пряма m',detail:'Пряма визначається променем, що їй належить. Тому всі такі перпендикуляри збігаються з m. Теорему доведено.'}
+    ],
+    off:[
+      {title:'Дано та допоміжні точки',text:'Точка P лежить поза прямою l. Візьмемо на l різні точки A і C.',formula:'P ∉ l, A ∈ l, C ∈ l',detail:'Якщо AP уже перпендикулярна до l, існування очевидне. Але наступна побудова працює для будь-якої точки A.'},
+      {title:'Побудова допоміжної точки Q',text:'У протилежній від P півплощині відкладемо від променя AC кут, рівний куту PAC. На отриманому промені відкладемо відрізок AQ, рівний AP.',formula:'∠QAC = ∠PAC<br>AQ = AP',detail:'Така точка Q існує і єдина за аксіомами відкладання кута й відрізка. Перпендикуляр для її побудови не використовуємо.'},
+      {title:'Рівність трикутників',text:'Сполучимо P і Q. Відрізок PQ перетне l у точці H, адже P і Q розташовані по різні боки від l. Якщо H ≠ A, трикутники PAH і QAH рівні за першою ознакою.',formula:'AP = AQ; AH — спільна<br>∠PAH = ∠QAH<br>⇒ △PAH ≅ △QAH',detail:'Кути при A рівні, бо вони або збігаються відповідно з ∠PAC і ∠QAC, або є суміжними з ними. Випадок H = A розглянемо окремо на наступному кроці.'},
+      {title:'Існування перпендикуляра',text:'Якщо H ≠ A, з рівності трикутників маємо рівні суміжні кути PHA і QHA. Якщо H = A, рівні суміжні кути PAC і QAC також дають по 90°.',formula:'∠PHA = ∠QHA<br>∠PHA + ∠QHA = 180°<br>⇒ ∠PHA = ∠QHA = 90°<br>⇒ PQ ⟂ l',detail:'Формули з H записані для H ≠ A. В окремому випадку H = A висновок той самий: PQ перпендикулярна до l.'},
+      {title:'Припустимо інший перпендикуляр',text:'Нехай PK — будь-яка пряма через P, перпендикулярна до l, де K ∈ l. На промені, протилежному KP, відкладемо KR = KP.',formula:'Якщо PK ⟂ l, то<br>∠AKP = ∠AKR = 90° (K ≠ A)',detail:'За першою ознакою △AKP ≅ △AKR (K ≠ A): AK спільна, KP = KR, кути при K прямі. Пунктир на рисунку — можливий напрям PK, а не другий доведений перпендикуляр.'},
+      {title:'Єдиність перпендикуляра',text:'З рівності трикутників випливає AP = AR та ∠PAC = ∠RAC (за потреби через суміжні кути). Якщо K = A, це безпосередньо випливає з AP ⟂ l і AR = AP. Отже, R має ті самі умови побудови, що й Q, і лежить у протилежній від P півплощині.',formula:'AR = AQ; ∠RAC = ∠QAC<br>⇒ R = Q<br>⇒ прямі PK і PQ збігаються',detail:'Точки P і Q різні, через них проходить лише одна пряма. Будь-який перпендикуляр PK збігається з PQ. Теорему доведено.'}
+    ]
+  };
+  const initial={kind:'off',u:-.08,v:.64,rot:0,dir:90};
+  let scene={...initial},rememberV=initial.v,mode='explore',step=0,width=0,height=0,scale=1,cx=0,cy=0,rotationRad=0,dragging=null;
+  let quizIndex=0,attempts=0,correct=0,answered=false,selectedAnswer='',feedback='',quiz;
+  const rad=d=>d*Math.PI/180,clamp=(v,min,max)=>Math.max(min,Math.min(max,v)),angleBetween=d=>Math.min(d,180-d);
+  const vec=(x,y)=>({x,y}),plus=(a,b)=>vec(a.x+b.x,a.y+b.y),minus=(a,b)=>vec(a.x-b.x,a.y-b.y),mul=(p,n)=>vec(p.x*n,p.y*n);
+  const int=(min,max)=>min+Math.floor(Math.random()*(max-min+1));
+  function makeQuiz(i){
+    const type=i%6,kind=(type===0||type===4)?'on':(type===1||type===3||type===5)?'off':(Math.random()<.5?'on':'off');
+    const s={kind,u:int(-28,28)/100,v:kind==='off'?int(42,69)/100:0,rot:int(-24,24),dir:90};
+    if(kind==='off'&&Math.random()<.3)s.v=-s.v;
+    if(type===0||type===1)return {type:'choice',scene:s,prompt:'Скільки різних прямих, перпендикулярних до l, можна провести через точку P, '+(kind==='on'?'що належить прямій l?':'що лежить поза прямою l?'),choices:[['0','Жодної'],['1','Одну'],['2','Дві'],['many','Безліч']],answer:'1',explain:'Через задану точку проходить один і тільки один перпендикуляр до прямої l.'};
+    if(type===2){
+      s.dir=[60,75,90,105,120][int(0,4)];
+      const valid=s.dir===90;
+      return {type:'choice',scene:s,trial:true,prompt:'Менший кут між прямими l і m дорівнює '+angleBetween(s.dir)+'°. Чи є m перпендикуляром до l?',choices:[['yes','Так'],['no','Ні']],answer:valid?'yes':'no',explain:valid?'Кут між прямими дорівнює 90°, тому m ⟂ l.':'Кут '+angleBetween(s.dir)+'° не є прямим, тому m не перпендикулярна до l.'};
+    }
+    if(type===3)return {type:'choice',scene:s,prompt:'Через точку P поза прямою l проведено перпендикуляр. Яка точка є основою перпендикуляра?',choices:[['P','Точка P'],['H','Точка H'],['any','Будь-яка точка прямої l'],['none','Такої точки немає']],answer:'H',explain:'Основа перпендикуляра — точка перетину перпендикуляра та заданої прямої: H.'};
+    s.dir=[50,60,70,80,100,110,120,130][int(0,7)];
+    return {type:'construct',scene:s,prompt:'Проведи через P пряму m, перпендикулярну до l. Зміни її напрям і перевір побудову.',explain:'Кут між прямими дорівнює 90°. Перпендикуляр побудовано!'};
+  }
+  quiz=makeQuiz(quizIndex);
+  function active(){return mode==='quiz'?quiz.scene:scene}
+  function toScreen(p){
+    const c=Math.cos(rotationRad),s=Math.sin(rotationRad);
+    return {x:cx+scale*(p.x*c-p.y*s),y:cy-scale*(p.x*s+p.y*c)};
+  }
+  function fromScreen(x,y){
+    const X=(x-cx)/scale,Y=(cy-y)/scale,c=Math.cos(rotationRad),s=Math.sin(rotationRad);
+    return vec(X*c+Y*s,-X*s+Y*c);
+  }
+  const f=n=>Number(n.toFixed(3));
+  function seg(a,b,color,weight=2,extra=''){
+    const A=toScreen(a),B=toScreen(b);
+    return '<line x1="'+f(A.x)+'" y1="'+f(A.y)+'" x2="'+f(B.x)+'" y2="'+f(B.y)+'" stroke="'+color+'" stroke-width="'+weight+'" stroke-linecap="round" '+extra+'/>';
+  }
+  function infinite(p,d,color,weight=2,extra=''){
+    const P=toScreen(p),D=minus(toScreen(plus(p,d)),P);
+    let lo=-Infinity,hi=Infinity;
+    for(const [origin,delta,min,max] of [[P.x,D.x,18,width-18],[P.y,D.y,20,height-20]]){
+      if(Math.abs(delta)<1e-8){if(origin<min||origin>max)return '';continue}
+      const t1=(min-origin)/delta,t2=(max-origin)/delta;
+      lo=Math.max(lo,Math.min(t1,t2));hi=Math.min(hi,Math.max(t1,t2));
+    }
+    if(lo>hi||!Number.isFinite(lo)||!Number.isFinite(hi))return '';
+    const A=plus(p,mul(d,lo)),B=plus(p,mul(d,hi));
+    return seg(A,B,color,weight,extra);
+  }
+  function labelScreen(x,y,txt,color=C.ink,size=14,anchor='middle'){
+    x=clamp(x,13,width-13);y=clamp(y,13,height-7);
+    return '<text x="'+f(x)+'" y="'+f(y)+'" fill="'+color+'" font-size="'+size+'" text-anchor="'+anchor+'" font-weight="650" paint-order="stroke" stroke="'+C.paper+'" stroke-width="4" stroke-linejoin="round">'+txt+'</text>';
+  }
+  function textAt(p,txt,color=C.ink,dx=0,dy=0,size=14,anchor='middle'){
+    const P=toScreen(p);return labelScreen(P.x+dx,P.y+dy,txt,color,size,anchor)
+  }
+  function dot(p,name,color=C.ink,dx=0,dy=-13,movable=false){
+    const P=toScreen(p);
+    return '<circle cx="'+f(P.x)+'" cy="'+f(P.y)+'" r="'+(movable?6:3.4)+'" fill="'+(movable?C.paper:color)+'" stroke="'+color+'" stroke-width="'+(movable?2.6:1.2)+'"/>'+textAt(p,name,color,dx,dy)+(movable?'<circle data-handle="P" cx="'+f(P.x)+'" cy="'+f(P.y)+'" r="22" fill="transparent" style="cursor:grab;touch-action:none"/>':'');
+  }
+  function poly(points,color,opacity){
+    return '<polygon points="'+points.map(p=>{const s=toScreen(p);return f(s.x)+','+f(s.y)}).join(' ')+'" fill="'+color+'" fill-opacity="'+opacity+'"/>';
+  }
+  function square(H,sgn=1,xsgn=1,color=C.teal){
+    const d=clamp(17/scale,.10,.19);
+    const p=plus(H,vec(xsgn*d,0)),q1=plus(H,vec(xsgn*d,sgn*d)),r=plus(H,vec(0,sgn*d));
+    return seg(p,q1,color,1.8)+seg(q1,r,color,1.8);
+  }
+  function arc(center,r,start,end,color){
+    const n=Math.max(8,Math.ceil(Math.abs(end-start)/6)),pts=[];
+    for(let i=0;i<=n;i++){const t=rad(start+(end-start)*i/n);pts.push(toScreen(plus(center,vec(r*Math.cos(t),r*Math.sin(t)))));}
+    return '<polyline points="'+pts.map(v=>f(v.x)+','+f(v.y)).join(' ')+'" stroke="'+color+'" stroke-width="1.8" fill="none" stroke-linecap="round"/>';
+  }
+  function tick(a,b,color){
+    const mid=mul(plus(a,b),.5),d=minus(b,a),norm=Math.hypot(d.x,d.y);
+    if(norm<.001)return '';
+    const v=mul(vec(-d.y,d.x),5/(scale*norm));
+    return seg(minus(mid,v),plus(mid,v),color,1.7);
+  }
+  function directionVec(deg){return vec(Math.cos(rad(deg)),Math.sin(rad(deg)))}
+  function foot(s){
+    if(s.kind==='on')return vec(s.u,0);
+    return vec(s.u-s.v*Math.cos(rad(s.dir))/Math.sin(rad(s.dir)),0);
+  }
+  function baseLine(){
+    const a=toScreen(vec(0,0)),c=Math.cos(rotationRad),s=Math.sin(rotationRad);
+    const t=Math.min((width/2-28)/Math.max(Math.abs(c),.0001),(height/2-28)/Math.max(Math.abs(s),.0001));
+    return infinite(vec(0,0),vec(1,0),C.ink,2.1)+labelScreen(a.x+t*c-4,a.y-t*s+16,'l',C.ink,15);
+  }
+  function drawTrial(s,showReference,showValue,allowMove){
+    const P=vec(s.u,s.v),H=vec(s.u,0),K=foot(s),sgn=s.v<0?-1:1,aligned=s.dir===90;
+    let html=baseLine();
+    if(showReference||aligned){
+      html+=infinite(P,vec(0,1),C.teal,aligned?2.7:2,aligned?'':'stroke-dasharray="6 5" opacity=".78"');
+      html+=square(H,sgn,1,C.teal);
+    }
+    if(!aligned){
+      html+=infinite(P,directionVec(s.dir),C.amber,2.4,'stroke-dasharray="7 4"');
+      if(s.kind==='off'){
+        if(!showReference||Math.abs(K.x-H.x)*scale>29)html+=dot(K,'K',C.amber,0,sgn>0?19:-13);
+        if(showValue&&Math.abs(K.x-H.x)*scale>29){
+          const a=s.dir;if(a<=90)html+=arc(K,Math.min(.25,22/scale),0,a,C.amber);
+          else html+=arc(K,Math.min(.25,22/scale),a,180,C.amber);
+        }
+      }else{
+        const a=s.dir;
+        html+=arc(P,Math.min(.34,31/scale),a<=90?0:a,a<=90?a:180,C.amber);
+      }
+    }
+    if(s.kind==='off'&&(showReference||aligned))html+=dot(H,'H',C.teal,-11,sgn>0?19:-12);
+    html+=dot(P,'P',C.ink,0,s.kind==='on'?-13:sgn>0?-14:21,allowMove);
+    if(aligned)html+=textAt(vec(s.u,sgn*.96),'m',C.teal,10,0,15);
+    else {const p=plus(P,mul(directionVec(s.dir),sgn*.28));html+=textAt(p,'m',C.amber,12,sgn>0?-7:17,15);}
+    return html;
+  }
+  function drawProof(s){
+    const P=vec(s.u,s.v),H=vec(s.u,0),sgn=s.v<0?-1:1;
+    let h=baseLine();
+    if(s.kind==='on'){
+      const A=vec(s.u+.66,0),B=vec(s.u,.7);
+      h+=dot(A,'A',C.ink,0,19);
+      if(step>=1){h+=infinite(P,vec(0,1),C.teal,2.6);h+=square(P,1,1);h+=dot(B,'B',C.teal,0,-13);h+=textAt(vec(s.u,-.86),'m',C.teal,12,3);}
+      return h+dot(P,'P',C.ink,0,19,true);
+    }
+    const A=vec(s.u-.6,0),D=vec(s.u+.6,0),Q=vec(s.u,-s.v);
+    h+=dot(A,'A',C.ink,-4,20)+dot(D,'C',C.ink,4,20);
+    if(step>=1){
+      if(step===2){h+=poly([A,P,H],C.teal,.13)+poly([A,Q,H],C.amber,.13);}
+      h+=seg(A,P,C.teal,2)+seg(A,Q,C.amber,2);
+      const al=Math.atan2(s.v,.6)*180/Math.PI;
+      h+=arc(A,Math.min(.22,26/scale),0,al,C.teal)+arc(A,Math.min(.22,26/scale),0,-al,C.amber);
+      h+=tick(A,P,C.teal)+tick(A,Q,C.amber);
+    }
+    if(step>=2&&step!==4){
+      h+=step>=3?infinite(P,vec(0,1),C.teal,2.6):seg(P,Q,C.brand,2.2);
+      h+=dot(H,'H',C.teal,12,20);
+      if(step>=3)h+=square(H,sgn,-1)+square(H,-sgn,-1);
+    }
+    if(step===4){
+      const K=vec(s.u+.27,0),R=vec(s.u+.54,-s.v);
+      h+=seg(P,Q,C.teal,1.8,'stroke-dasharray="4 4" opacity=".65"');
+      h+=seg(P,R,C.amber,2.2,'stroke-dasharray="6 4"')+dot(K,'K',C.amber,0,-12);
+      h+=tick(P,K,C.amber)+tick(K,R,C.amber)+dot(R,'R',C.amber,8,sgn>0?18:-14);
+    }
+    if(step>=1)h+=dot(Q,step===5?'Q = R':'Q',C.ink,0,sgn>0?20:-13);
+    return h+dot(P,'P',C.ink,0,sgn>0?-14:20,true);
+  }
+  function draw(){
+    const r=svg.getBoundingClientRect();width=r.width||360;height=r.height||300;
+    cx=width/2;cy=height/2;
+    scale=Math.max(45,Math.min(width/2-46,height/2-34));
+    const s=active();rotationRad=rad(s.rot);
+    svg.setAttribute('viewBox','0 0 '+width+' '+height);
+    let markup='<title>Перпендикуляр до прямої через задану точку</title>';
+    if(mode==='proof')markup+=drawProof(s);
+    else markup+=drawTrial(s,mode==='explore'||(!quiz.trial&&quiz.type!=='construct')||(quiz.type==='construct'&&answered),true,mode==='explore');
+    svg.innerHTML=markup;
+    svg.setAttribute('aria-label','Точка P '+(s.kind==='on'?'лежить на прямій l':'лежить поза прямою l')+'. '+(mode==='proof'?proof[s.kind][step].title:'Менший кут між прямими l і m: '+angleBetween(s.dir)+'°.'));
+    q('#gd-rotationout').textContent=s.rot+'°';q('#gd-directionout').textContent=s.dir+'°';
+    rotation.value=s.rot;direction.value=s.dir;
+    if(mode==='explore'){
+      const valid=s.dir===90,measure=q('#gd-measure');
+      measure.textContent=angleBetween(s.dir)+'°';measure.className=valid?'gd-tealtext':'gd-ambertext';
+      q('#gd-relationship').textContent=valid?'m ⟂ l':'m не перпендикулярна до l';
+      q('#gd-explore-note').textContent=s.kind==='on'?'Точка P є одночасно і основою перпендикуляра.':'Точка H — основа перпендикуляра, тобто точка його перетину з l.';
+    }else if(mode==='quiz'&&quiz.type==='construct'){
+      q('#gd-quizmeasure').textContent=angleBetween(s.dir)+'°';
+    }
+  }
+  function controls(){
+    const s=active(),isQuiz=mode==='quiz',construction=isQuiz&&quiz.type==='construct';
+    q('.gd-casebar').hidden=isQuiz;q('#gd-quizcase').hidden=!isQuiz;
+    q('.gd-casestatus').textContent=s.kind==='on'?'Точка P на прямій':'Точка P поза прямою';
+    qa('[data-case]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.case===scene.kind)));
+    q('.gd-draghint').hidden=isQuiz;q('.gd-boardcontrols').hidden=isQuiz&&!construction;
+    q('#gd-rotationbox').hidden=isQuiz;q('#gd-directionbox').hidden=mode==='proof'||(isQuiz&&!construction);
+    q('.gd-reset').hidden=isQuiz;direction.disabled=construction&&answered;
+    svg.setAttribute('tabindex',isQuiz?'-1':'0');
+  }
+  function setStep(n){
+    const list=proof[scene.kind];if(n<0||n>=list.length)return;
+    step=n;const p=list[n],nav=q('#gd-stepnav');
+    nav.style.setProperty('--step-count',list.length);nav.dataset.many=String(list.length>3);
+    nav.innerHTML=list.map((p,i)=>'<button type="button" data-step="'+i+'" aria-pressed="'+(n===i)+'" aria-label="Крок '+(i+1)+': '+p.title+'">'+(i+1)+'</button>').join('');
+    q('#gd-step-label').textContent='Крок '+(n+1)+' з '+list.length;
+    q('#gd-proof-title').textContent=p.title;q('#gd-proof-text').textContent=p.text;
+    q('#gd-proof-formula').innerHTML=p.formula;q('#gd-proof-detail').textContent=p.detail;
+    q('#gd-prev').disabled=n===0;
+    q('#gd-next').innerHTML=n===list.length-1?'До практики <span aria-hidden="true">→</span>':'Далі <span aria-hidden="true">›</span>';
+    q('#gd-prereq').textContent=scene.kind==='on'?'Потрібна аксіома відкладання кута в заданій півплощині.':'Потрібні аксіоми відкладання кута та відрізка, перша ознака рівності трикутників і теорема про суму суміжних кутів. Рівність трикутників вивчають пізніше, тому до цього доведення можна повернутися.';
+    draw();
+  }
+  function renderQuiz(){
+    q('#gd-question').textContent=quiz.prompt;q('#gd-options').hidden=quiz.type==='construct';q('#gd-quizconstruction').hidden=quiz.type!=='construct';
+    if(quiz.type==='choice'){
+      q('#gd-options').innerHTML=quiz.choices.map(([v,t])=>'<button type="button" class="gd-option" data-answer="'+v+'">'+t+'</button>').join('');
+      if(answered)qa('[data-answer]').forEach(b=>{b.disabled=true;if(b.dataset.answer===quiz.answer)b.dataset.result='correct';else if(b.dataset.answer===selectedAnswer)b.dataset.result='wrong'});
+    }else{
+      q('#gd-checkconstruction').disabled=answered;
+    }
+    q('#gd-feedback').textContent=feedback|| (quiz.type==='choice'?'Обери відповідь.':'Побудуй перпендикуляр і натисни «Перевірити побудову».');
+    q('#gd-score').textContent='Правильних спроб: '+correct+' із '+attempts;
+    controls();draw();
+  }
+  function setMode(next){
+    mode=next;qa('[data-mode]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.mode===next)));
+    qa('[data-panel]').forEach(p=>p.hidden=p.dataset.panel!==next);
+    controls();if(next==='proof')setStep(step);else if(next==='quiz')renderQuiz();else draw();
+  }
+  function setCase(k){
+    if(mode==='quiz'||k===scene.kind)return;
+    if(scene.kind==='off')rememberV=scene.v;
+    scene.kind=k;scene.v=k==='on'?0:rememberV;step=0;controls();
+    if(mode==='proof')setStep(0);else draw();
+  }
+  function setDirection(x){
+    if(!Number.isFinite(x)||mode==='proof'||(mode==='quiz'&&(quiz.type!=='construct'||answered)))return;
+    active().dir=Math.round(clamp(x,45,135));
+    if(mode==='quiz'&&feedback){feedback='';q('#gd-feedback').textContent='Перевір побудову, коли будеш готовий.'}
+    draw();
+  }
+  function movePoint(x,y){
+    if(mode==='quiz')return;
+    const a=fromScreen(x,y);scene.u=clamp(a.x,-.32,.32);
+    if(scene.kind==='off'){
+      // Keep the selected nondegenerate case while allowing movement on both sides of l.
+      const sign=a.y===0?(scene.v<0?-1:1):Math.sign(a.y);
+      scene.v=sign*clamp(Math.abs(a.y),.32,.70);rememberV=scene.v;
+    }else scene.v=0;
+    draw();
+  }
+  root.addEventListener('click',e=>{
+    const b=e.target.closest('button');if(!b)return;
+    if(b.dataset.mode)setMode(b.dataset.mode);
+    else if(b.dataset.goto)setMode(b.dataset.goto);
+    else if(b.dataset.case)setCase(b.dataset.case);
+    else if(b.dataset.step!==undefined)setStep(Number(b.dataset.step));
+    else if(b.id==='gd-prev')setStep(step-1);
+    else if(b.id==='gd-next'){if(step===proof[scene.kind].length-1)setMode('quiz');else setStep(step+1)}
+    else if(b.id==='gd-align')setDirection(90);
+    else if(b.classList.contains('gd-reset')){
+      scene={...initial,kind:scene.kind,v:scene.kind==='on'?0:initial.v};rememberV=initial.v;draw();
+    }
+    else if(b.id==='gd-newquiz'){
+      quiz=makeQuiz(++quizIndex);answered=false;selectedAnswer='';feedback='';renderQuiz();
+    }else if(b.id==='gd-checkconstruction'&&!answered&&quiz.type==='construct'){
+      attempts++;answered=quiz.scene.dir===90;
+      if(answered){correct++;feedback='Правильно! '+quiz.explain}
+      else feedback='Поки що кут дорівнює '+angleBetween(quiz.scene.dir)+'°, а потрібний прямий кут. Зміни напрям і спробуй ще.';
+      renderQuiz();
+    }else if(b.dataset.answer!==undefined&&!answered&&quiz.type==='choice'){
+      selectedAnswer=b.dataset.answer;answered=true;attempts++;
+      const valid=selectedAnswer===quiz.answer;if(valid)correct++;
+      feedback=(valid?'Правильно! ':'Не зовсім. ')+quiz.explain;renderQuiz();
+    }
+  });
+  rotation.addEventListener('input',()=>{if(mode!=='quiz'){scene.rot=Number(rotation.value);draw()}});
+  direction.addEventListener('input',()=>setDirection(Number(direction.value)));
+  svg.addEventListener('keydown',e=>{
+    if(mode==='quiz'||!['ArrowLeft','ArrowRight','ArrowUp','ArrowDown'].includes(e.key))return;
+    e.preventDefault();
+    const du=e.key==='ArrowLeft'?-.04:e.key==='ArrowRight'?.04:0,dv=e.key==='ArrowUp'?.04:e.key==='ArrowDown'?-.04:0;
+    const position=toScreen(vec(scene.u+du,scene.v+dv));movePoint(position.x,position.y);
+  });
+  svg.addEventListener('pointerdown',e=>{
+    if(mode==='quiz'||dragging!==null||!e.target.closest('[data-handle="P"]'))return;
+    e.preventDefault();dragging=e.pointerId;svg.setPointerCapture(e.pointerId);
+  });
+  svg.addEventListener('pointermove',e=>{if(dragging!==e.pointerId)return;const r=svg.getBoundingClientRect();movePoint(e.clientX-r.left,e.clientY-r.top)});
+  function stop(e){if(dragging===e.pointerId){dragging=null;if(svg.hasPointerCapture(e.pointerId))svg.releasePointerCapture(e.pointerId)}}
+  svg.addEventListener('pointerup',stop);svg.addEventListener('pointercancel',stop);svg.addEventListener('lostpointercapture',stop);
+  if(typeof ResizeObserver!=='undefined')new ResizeObserver(draw).observe(svg);
+  controls();setMode('explore');
+})();
+
+</script>
+</body></html>
